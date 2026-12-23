@@ -186,8 +186,21 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
 
   /** Rings around neighbours would run through each other. */
   const collide = boxes => boxes.some((a, i) => boxes.some((b, j) => j > i && a.left - 10 < b.right + 10 && b.left - 10 < a.right + 10 && a.top - 10 < b.bottom + 10 && b.top - 10 < a.bottom + 10));
+  // The toggle event can run before the content has resized, and ::details-content need not emit a transitionend on the page.
+  const resizing = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => draw());
+  let observed = [];
   function draw(rects) {
-    const boxes = rects ?? [...new Set(selection.map(el => { const target = trigger && destination(el, trigger); return target && isRendered(target) ? target : el; }))].filter(el => el.isConnected && isRendered(el)).map(el => el.getBoundingClientRect());
+    const targets = rects ? [] : [...new Set(selection.map(el => {
+      const target = trigger && destination(el, trigger);
+      return target && isRendered(target) ? target : el;
+    }))].filter(el => el.isConnected && isRendered(el));
+    const expanding = trigger === 'expand' ? targets : [];
+    if (resizing && (observed.length !== expanding.length || observed.some((el, i) => el !== expanding[i]))) {
+      resizing.disconnect();
+      observed = expanding;
+      for (const el of observed) resizing.observe(el, { box: 'border-box' });
+    }
+    const boxes = rects ?? targets.map(el => el.getBoundingClientRect());
     outlines.replaceChildren(...boxes.map(rect => { const box = make('div', 'koodori-outline'); place(box, rect); return box; }));
     outlines.toggleAttribute('data-tight', collide(boxes));
     if (!rects && takeOff && getPreset(staged) && TRY[trigger] && boxes[0]) {
@@ -792,5 +805,5 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   home.observe(document.body, { childList: true, subtree: true });
 
   show();
-  return () => { away?.close(); stop(); listeners.abort(); home.disconnect(); grown?.disconnect(); cancelAnimationFrame(frame); scrollRoom.remove(); host.remove(); };
+  return () => { away?.close(); stop(); listeners.abort(); home.disconnect(); grown?.disconnect(); resizing?.disconnect(); cancelAnimationFrame(frame); scrollRoom.remove(); host.remove(); };
 }

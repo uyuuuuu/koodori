@@ -7,9 +7,10 @@ import { fits, targetFor } from '../packages/koodori/studio/targets.js';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-function install(t, body) {
+function install(t, body, { ResizeObserver } = {}) {
   const { window } = new JSDOM(`<body>${body}</body>`, { url: 'http://localhost:4173', pretendToBeVisual: true });
-  const names = ['window', 'document', 'HTMLElement', 'HTMLButtonElement', 'Element', 'MutationObserver', 'AbortController', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'innerWidth', 'innerHeight', 'CSS', 'fetch'];
+  if (ResizeObserver) window.ResizeObserver = ResizeObserver;
+  const names = ['window', 'document', 'HTMLElement', 'HTMLButtonElement', 'Element', 'MutationObserver', 'ResizeObserver', 'AbortController', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'innerWidth', 'innerHeight', 'CSS', 'fetch'];
   const before = Object.fromEntries(names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
   window.CSS = { escape: value => value };
   window.Element.prototype.animate = () => ({ finished: new Promise(() => {}), cancel() {} });
@@ -138,6 +139,34 @@ test('a tab hands its motion to the row, a summary to its details, and a button 
   assert.ok([...page.$('[data-motion-id=menu]').classList].some(name => name.startsWith('anim-open-')));
   page.key('Escape');
   assert.equal(page.document.body.querySelector('[class*=anim-]'), null);
+});
+
+test('the fold outline follows details as its height changes during a trial', t => {
+  const observed = new Map();
+  class ResizeObserver {
+    constructor(notify) { this.notify = notify; }
+    observe(el) { observed.set(el, this); }
+    disconnect() { for (const [el, observer] of observed) if (observer === this) observed.delete(el); }
+  }
+  const page = install(t, '<details data-motion-id="faq"><summary>Question</summary><p>Answer</p></details>', { ResizeObserver });
+  const details = page.$('details'), outlineHeight = () => page.$('.koodori-outline').style.height;
+  page.$('.koodori-dock').click(); page.pick(page.$('summary'));
+  page.option('expand-drop').click();
+  assert.equal(outlineHeight(), '40px');
+  const resize = height => {
+    details.dataset.height = height;
+    observed.get(details).notify();
+    assert.equal(outlineHeight(), `${height}px`);
+  };
+  details.open = true;
+  resize(75);
+  resize(120);
+  details.open = false;
+  resize(65);
+  resize(40);
+  page.key('Escape');
+  assert.equal(observed.has(details), false);
+  assert.equal(details.className, '');
 });
 
 test('a checkbox is chosen with its label, and a drag takes each question as one', async t => {
