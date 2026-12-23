@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.env*
+.logs/
+demo/public/images/*.webp
+*.tgz
+next-env.d.ts
+
+# 制作中の記録
+AGENTS.md
+CLAUDE.md
+notes/
+review/

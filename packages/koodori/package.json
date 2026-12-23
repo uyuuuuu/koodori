@@ -1,0 +1,19 @@
+{
+  "name": "koodori",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Pick UI motion on your own page and write it to the source as Tailwind classes.",
+  "license": "MIT",
+  "files": ["core", "dev", "studio", "next.js", "next.d.ts", "react.js", "react.d.ts", "tailwind.css", "motions.css"],
+  "exports": {
+    ".": { "style": "./tailwind.css", "types": "./core/index.d.ts", "default": "./core/index.js" },
+    "./tailwind.css": "./tailwind.css",
+    "./motions.css": "./motions.css",
+    "./react": { "types": "./react.d.ts", "default": "./react.js" },
+    "./loader": "./dev/loader.cjs",
+    "./next": { "types": "./next.d.ts", "default": "./next.js" }
+  },
+  "peerDependencies": { "next": ">=15.3.0", "react": ">=19.0.0", "tailwindcss": ">=4.1.0", "typescript": ">=5.0.0" },
+  "peerDependenciesMeta": { "next": { "optional": true }, "react": { "optional": true }, "tailwindcss": { "optional": true }, "typescript": { "optional": true } },
+  "sideEffects": ["*.css"]
+}

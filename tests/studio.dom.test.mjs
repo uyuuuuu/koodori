@@ -1,0 +1,346 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import { getPreset } from '../packages/koodori/core/index.js';
+import { mountStudio } from '../packages/koodori/studio/index.js';
+import { fits, targetFor } from '../packages/koodori/studio/targets.js';
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function install(t, body) {
+  const { window } = new JSDOM(`<body>${body}</body>`, { url: 'http://localhost:4173', pretendToBeVisual: true });
+  const names = ['window', 'document', 'HTMLElement', 'HTMLButtonElement', 'Element', 'MutationObserver', 'AbortController', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'innerWidth', 'innerHeight', 'CSS', 'fetch'];
+  const before = Object.fromEntries(names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+  window.CSS = { escape: value => value };
+  window.Element.prototype.animate = () => ({ finished: new Promise(() => {}), cancel() {} });
+  window.matchMedia = () => ({ matches: false });
+  window.HTMLElement.prototype.getBoundingClientRect = function () {
+    const [left, top, width, height] = ['x', 'y', 'width', 'height'].map((key, i) => Number(this.dataset[key] ?? [0, 0, 100, 40][i]));
+    return { left, top, width, height, right: left + width, bottom: top + height };
+  };
+  for (const name of names) {
+    const value = name === 'window' ? window : window[name];
+    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value: typeof value === 'function' && !/^[A-Z]/.test(name) ? value.bind(window) : value });
+  }
+  const page = {
+    window, document: window.document, sent: [],
+    $: selector => window.document.querySelector(selector),
+    $$: selector => [...window.document.querySelectorAll(selector)],
+    option: id => window.document.querySelector(`.ma-option[data-option="${id}"]`),
+    point(el, type, x, y, shiftKey = false) { el.dispatchEvent(new window.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0, shiftKey })); },
+    pick(el, shiftKey = false) { page.point(el, 'pointerdown', 20, 20, shiftKey); page.point(el, 'pointerup', 20, 20, shiftKey); },
+    drag(from, to) { page.point(window.document.body, 'pointerdown', ...from); page.point(window.document.body, 'pointermove', ...to); },
+    key(name, options = {}) { (window.document.activeElement ?? window.document.body).dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...options })); },
+  };
+  /** Answers the edit endpoint, and changes the page as Fast Refresh would. */
+  page.answer = change => { globalThis.fetch = async (_, { body }) => { page.sent.push(JSON.parse(body)); change?.(); return { json: async () => ({ ok: true, token: 'undo' }) }; }; };
+  const unmount = mountStudio({ sourceTimeout: 200 });
+  t.after(() => {
+    unmount(); window.close();
+    for (const name of names) if (before[name]) Object.defineProperty(globalThis, name, before[name]); else delete globalThis[name];
+  });
+  return page;
+}
+
+test('choosing the words in a button offers its motions and writes the chosen one', async t => {
+  const page = install(t, '<button data-motion-id="cta" class="px-4" style="display:block"><b>予約へ</b> <svg></svg></button>');
+  const button = page.$('[data-motion-id=cta]');
+  page.$('.ma-dock').click();
+  page.pick(page.$('b'));
+  assert.equal(page.$$('.ma-outline').length, 1);
+  assert.deepEqual(page.$$('.ma-tab').map(tab => tab.dataset.trigger), ['hover', 'press', 'reveal']);
+  assert.ok(page.$$('.ma-preview-frame').every(frame => frame.textContent.includes('予約へ')));
+  assert.equal(page.$$('.ma-preview-frame [data-motion-id]').length, 0);
+  assert.equal(page.$('.ma-apply').disabled, true);
+  page.$('.ma-tab[data-trigger=press]').click();
+  page.answer(() => button.classList.add('anim-press-squish'));
+  page.option('press-squish').click();
+  assert.equal(page.$('.ma-code code').textContent, 'anim-press-squish');
+  page.$('.ma-apply').click();
+  await wait(100);
+  assert.deepEqual(page.sent, [{ action: 'apply', ids: ['cta'], presetId: 'press-squish' }]);
+  assert.ok(page.option('press-squish').querySelector('.ma-applied'));
+  assert.equal(page.$('.ma-apply').disabled, true);
+});
+
+test('trying a motion leaves the state and the classes of the page as they were', async t => {
+  const page = install(t, '<style>[aria-pressed=true]{color:red}</style><button data-motion-id="save" aria-pressed="false" class="anim-press-pop" style="display:block"><svg></svg></button>');
+  const button = page.$('[data-motion-id=save]');
+  let clicks = 0; button.addEventListener('click', () => clicks++);
+  page.$('.ma-dock').click(); page.pick(button);
+  page.$('.ma-tab[data-trigger=toggle]').click();
+  page.option('toggle-pop').click();
+  assert.equal(button.getAttribute('aria-pressed'), 'true');
+  assert.ok(button.classList.contains('anim-press-pop') && button.classList.contains('anim-toggle-pop'));
+  page.key('Escape');
+  await wait(10);
+  assert.equal(button.outerHTML, '<button data-motion-id="save" aria-pressed="false" class="anim-press-pop" style="display:block"><svg></svg></button>');
+  assert.equal(clicks, 0);
+});
+
+test('an applied motion is shown first and can be removed', async t => {
+  const page = install(t, '<button data-motion-id="saved" class="anim-press-pop" style="display:block">Saved</button>');
+  const button = page.$('[data-motion-id=saved]');
+  page.$('.ma-dock').click(); page.pick(button);
+  assert.equal(page.$('.ma-tab[aria-checked=true]').dataset.trigger, 'press');
+  assert.equal(page.option('press-pop').getAttribute('aria-checked'), 'true');
+  page.answer(() => button.classList.remove('anim-press-pop'));
+  page.option('none').click();
+  assert.equal(page.$('.ma-apply').textContent, '外す');
+  page.$('.ma-apply').click();
+  await wait(100);
+  assert.deepEqual(page.sent, [{ action: 'remove', ids: ['saved'], trigger: 'press' }]);
+  assert.equal(page.$('.ma-tab[data-applied]'), null);
+});
+
+test('a drag chooses whole cards and keeps its direction as the order', async t => {
+  const page = install(t, ['a', 'b', 'c'].map((id, i) => `<article data-motion-id="${id}" data-x="${10 + i * 130}" data-y="20" data-height="80"><p data-motion-id="${id}-text" data-x="${15 + i * 130}" data-y="25">${id}</p></article>`).join(''));
+  page.$('.ma-dock').click();
+  page.drag([390, 10], [0, 120]);
+  await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+  assert.equal(page.$('.ma-marquee').textContent, '3件');
+  page.point(page.document.body, 'pointerup', 0, 120);
+  const frame = page.option('reveal-rise').querySelector('.ma-preview-frame');
+  assert.deepEqual([...frame.children].map(el => el.textContent), ['c', 'b', 'a']);
+  assert.ok(frame.lastElementChild.classList.contains('anim-delay-2'));
+  page.answer();
+  page.option('reveal-rise').click(); page.$('.ma-apply').click();
+  await wait(5);
+  assert.deepEqual(page.sent[0], { action: 'apply', ids: ['c', 'b', 'a'], presetId: 'reveal-rise', stagger: true });
+});
+
+test('some items of a repeated list mean the whole list', async t => {
+  const page = install(t, `<div data-motion-id="list" data-ma-stagger-parent="">${[0, 1, 2, 3].map(i => `<article data-motion-id="card" data-x="${i * 120}" data-height="80">${i}</article>`).join('')}</div>`);
+  page.$('.ma-dock').click();
+  page.pick(page.$$('article')[0]);
+  page.pick(page.$$('article')[1], true);
+  page.answer();
+  page.option('reveal-rise').click();
+  assert.equal(page.$('.ma-apply').textContent, '4件に適用');
+  page.$('.ma-apply').click();
+  await wait(5);
+  assert.deepEqual(page.sent[0].staggerGroup, { id: 'list', reverse: false });
+});
+
+test('a tab hands its motion to the row, a summary to its details, and a button to its menu', t => {
+  const page = install(t, `<style>[aria-selected=true]{background-color:red}</style>
+    <div role="tablist" data-motion-id="row"><button role="tab" aria-selected="true" data-motion-id="one">A</button><button role="tab" aria-selected="false" data-motion-id="two">B</button></div>
+    <details data-motion-id="faq"><summary data-motion-id="question">Q</summary><p>A</p></details>
+    <button data-motion-id="opener" aria-controls="menu">M</button><div id="menu" role="menu" data-motion-id="menu" data-x="300">m</div>`);
+  const first = id => { page.$('.ma-dock').click(); page.pick(page.$(`[data-motion-id=${id}]`)); const trigger = page.$('.ma-tab[aria-checked=true]').dataset.trigger; const option = page.$$('.ma-option').at(-1); option.click(); return trigger; };
+  assert.equal(first('two'), 'select');
+  assert.ok([...page.$('[data-motion-id=row]').classList].some(name => name.startsWith('anim-select-')));
+  page.key('Escape');
+  assert.equal(first('question'), 'expand');
+  assert.ok([...page.$('[data-motion-id=faq]').classList].some(name => name.startsWith('anim-expand-')));
+  page.key('Escape');
+  assert.equal(first('opener'), 'open');
+  assert.ok([...page.$('[data-motion-id=menu]').classList].some(name => name.startsWith('anim-open-')));
+  page.key('Escape');
+  assert.equal(page.document.body.querySelector('[class*=anim-]'), null);
+});
+
+test('a checkbox is chosen with its label, and a drag takes each question as one', async t => {
+  const page = install(t, `<label data-motion-id="free" data-y="5" style="display:block"><input type="checkbox" data-motion-id="box"> 無料のみ</label>
+    <details><summary data-motion-id="closed" data-y="60">閉</summary><p data-motion-id="hidden" data-y="60">見えない</p></details>
+    <details open><summary data-motion-id="open" data-y="110">開</summary><p data-motion-id="answer" data-y="160">見える</p></details>`);
+  page.$('.ma-dock').click(); page.pick(page.$('[data-motion-id=box]'));
+  assert.equal(page.$('.ma-path strong').textContent, '無料のみ');
+  page.key('Escape');
+  page.$('.ma-dock').click(); page.drag([0, 0], [300, 230]); page.point(page.document.body, 'pointerup', 300, 230);
+  // Each question is one unit: its details element.
+  assert.equal(page.$('.ma-path strong').textContent, '3件');
+  assert.ok(page.option('reveal-rise'));
+});
+
+test('the keyboard starts, compares, applies and leaves', async t => {
+  const page = install(t, '<article data-motion-id="card"><a href="#" data-motion-id="link" style="display:block">Link</a></article>');
+  page.key('µ', { altKey: true, code: 'KeyM' });
+  assert.equal(page.$('.ma-shield').hidden, false);
+  page.key('Escape');
+  assert.equal(page.$('.ma-shield').hidden, true);
+  page.key('m', { altKey: true, code: 'KeyM' });
+  page.pick(page.$('[data-motion-id=link]'));
+  page.answer();
+  page.key('ArrowRight');
+  assert.equal(page.document.activeElement.dataset.option, 'hover-lift');
+  page.key('Enter');
+  await wait(5);
+  assert.equal(page.sent[0].presetId, 'hover-lift');
+  await wait(300);
+  page.$$('.ma-crumb').find(crumb => crumb.textContent === 'article').click();
+  assert.equal(page.$('.ma-crumb[aria-current]').textContent, 'article');
+  // The link it came from stays in the path, so it can be chosen again.
+  page.$$('.ma-crumb').find(crumb => crumb.textContent === 'a').click();
+  assert.equal(page.$('.ma-crumb[aria-current]').textContent, 'a');
+  page.key('Escape');
+  assert.equal(page.$('.ma-tray').hidden, true);
+  assert.equal(page.$$('.ma-outline').length, 0);
+});
+
+test('the page does not hear about presses on Studio', t => {
+  const page = install(t, '<button data-motion-id="a" style="display:block">A</button>');
+  let heard = 0;
+  for (const type of ['pointerdown', 'click', 'focusin']) page.document.addEventListener(type, () => heard++);
+  page.$('.ma-dock').click(); page.pick(page.$('[data-motion-id=a]'));
+  page.option('hover-lift').focus(); page.option('hover-lift').click();
+  assert.equal(heard, 0);
+});
+
+test('a spring is offered only where something moves', t => {
+  const page = install(t, `<style>[aria-pressed=true]{color:red}[aria-checked=true] i{left:18px}</style>
+    <button data-motion-id="color" aria-pressed="false" style="display:block">A</button><button data-motion-id="knob" role="switch" aria-checked="false" style="display:block"><i></i></button>`);
+  const options = id => { page.$('.ma-dock').click(); page.pick(page.$(`[data-motion-id=${id}]`)); const ids = page.$$('.ma-option').map(option => option.dataset.option); page.key('Escape'); return ids; };
+  assert.deepEqual(options('color').filter(id => /smooth|spring/.test(id)), ['toggle-smooth']);
+  assert.deepEqual(options('knob').filter(id => /smooth|spring/.test(id)), ['toggle-smooth', 'toggle-spring']);
+});
+
+test('the copies of a group start in the order that will be written', async t => {
+  const page = install(t, `<h2 data-motion-id="title" data-x="0" data-width="60">見出し</h2>${[0, 1, 2].map(i => `<details data-motion-id="question" data-x="0" data-y="${60 + i * 60}" data-width="60"><summary>質問${i}</summary></details>`).join('')}`);
+  page.$('.ma-dock').click(); page.drag([0, 0], [200, 240]); page.point(page.document.body, 'pointerup', 200, 240);
+  const copies = [...page.option('reveal-blur').querySelector('.ma-preview-frame').children];
+  assert.deepEqual(copies.map(copy => copy.className.match(/anim-delay-\d/)[0]), ['anim-delay-0', 'anim-delay-1', 'anim-delay-1', 'anim-delay-1']);
+});
+
+test('copies in different places move together instead of being refused', async t => {
+  const page = install(t, [0, 1].map(i => `<div><p data-motion-id="venue" data-x="${i * 200}" style="display:block">会場${i}</p></div>`).join(''));
+  page.$('.ma-dock').click(); page.pick(page.$$('p')[0]); page.pick(page.$$('p')[1], true);
+  page.answer();
+  page.option('reveal-rise').click(); page.$('.ma-apply').click();
+  await wait(300);
+  assert.deepEqual(page.sent[0], { action: 'apply', ids: ['venue'], presetId: 'reveal-rise' });
+});
+
+test('an icon motion needs an icon that can be seen', t => {
+  const page = install(t, `<button data-motion-id="busy" style="display:block">予約する<span style="visibility:hidden"><svg></svg></span></button><button data-motion-id="next" style="display:block">進む<svg></svg></button>`);
+  page.window.Element.prototype.checkVisibility = function () { return getComputedStyle(this).visibility !== 'hidden'; };
+  const has = id => { page.$('.ma-dock').click(); page.pick(page.$(`[data-motion-id=${id}]`)); const found = Boolean(page.option('hover-icon')); page.key('Escape'); return found; };
+  assert.equal(has('busy'), false);
+  assert.equal(has('next'), true);
+});
+
+test('while choosing, Enter takes the focused element and the page does not act on it', async t => {
+  const page = install(t, '<a href="#" data-motion-id="link" style="display:block">Link</a><button data-motion-id="save" aria-pressed="false" style="display:block">保存</button>');
+  let acted = 0;
+  page.document.addEventListener('click', () => acted++);
+  page.document.addEventListener('keydown', event => { if (['Enter', ' '].includes(event.key)) acted++; });
+  for (const [id, key] of [['link', 'Enter'], ['save', ' ']]) {
+    const el = page.$(`[data-motion-id=${id}]`);
+    el.focus();
+    page.key('m', { altKey: true, code: 'KeyM' });
+    assert.equal(page.$$('.ma-outline').length, 1);
+    page.key(key);
+    assert.equal(page.$('.ma-shield').hidden, true);
+    assert.equal(page.$('.ma-path strong').textContent, el.textContent);
+    el.click();
+    await wait(5);
+    page.key('Escape');
+  }
+  assert.equal(acted, 0);
+});
+
+test('a chosen motion stays on to be tried by hand, and leaves with the choice', async t => {
+  const page = install(t, '<button data-motion-id="a" class="anim-hover-lift" style="display:block">A</button><button data-motion-id="b" data-x="200" style="display:block">B</button>');
+  const button = page.$('[data-motion-id=a]');
+  page.$('.ma-dock').click(); page.pick(button);
+  page.option('hover-grow').click();
+  page.option('hover-grow').dispatchEvent(new page.window.Event('pointerleave'));
+  assert.equal(button.className, 'anim-hover-grow');
+  assert.equal(page.$('.ma-try').textContent, 'ホバーで試せます');
+  assert.ok(page.option('hover-lift').querySelector('.ma-applied'));
+  page.option('none').click();
+  assert.equal(button.className, '');
+  page.$('.ma-tab[data-trigger=press]').click();
+  assert.equal(button.className, 'anim-hover-lift');
+  page.option('press-squish').click();
+  page.key('Escape');
+  assert.equal(button.className, 'anim-hover-lift');
+});
+
+test('a layer that is tried goes first and comes back, so it ends open', async t => {
+  const page = install(t, '<div role="dialog" data-motion-id="d" style="display:block"><p>text</p></div>');
+  const layer = page.$('[data-motion-id=d]');
+  page.$('.ma-dock').click(); page.pick(layer);
+  page.option('open-fade').click();
+  assert.equal(layer.getAttribute('data-anim-preview'), 'close');
+  await wait(320);
+  assert.equal(layer.getAttribute('data-anim-preview'), 'open');
+  await wait(260);
+  assert.equal(layer.getAttribute('data-anim-preview'), null);
+});
+
+test('a motion tied to scrolling is offered only where the element moves with it', t => {
+  const page = install(t, '<div id="box" style="overflow-y:auto"><p data-motion-id="p" data-y="300" style="display:block">text</p></div>');
+  const box = page.$('#box'), text = page.$('p'), rise = getPreset('scroll-rise');
+  const size = (el, scrollHeight, clientHeight) => { for (const [name, value] of Object.entries({ scrollHeight, clientHeight })) Object.defineProperty(el, name, { configurable: true, value }); };
+  size(box, 200, 200); assert.equal(fits(text, rise), false);
+  size(box, 500, 200); assert.equal(fits(text, rise), true);
+  text.dataset.y = '20'; assert.equal(fits(text, rise), false);
+  text.dataset.y = '300'; box.style.overflowY = 'hidden'; assert.equal(fits(text, rise), false);
+});
+
+test('the frame of a picture is found with Studio inside the same dialog, and is never the dialog', t => {
+  const page = install(t, '<dialog open data-motion-id="d"><div data-motion-id="frame" data-ma-stagger-parent><img data-motion-id="img"></div><div data-ma-studio><img></div></dialog>');
+  const zoom = getPreset('hover-zoom');
+  assert.equal(targetFor(page.$('[data-motion-id=img]'), zoom).dataset.motionId, 'frame');
+  page.$('[data-motion-id=frame]').removeAttribute('data-motion-id');
+  assert.equal(targetFor(page.$('[data-motion-id=img]'), zoom), null);
+});
+
+test('several things can be taken as the block around them, and one as the whole row', async t => {
+  const page = install(t, `<main data-motion-id="main" data-ma-stagger-parent data-width="900" data-height="900">${['a', 'b'].map((id, i) => `<section data-motion-id="${id}" data-ma-stagger-parent data-y="${i * 200}" data-width="400" data-height="100"><h2 data-motion-id="${id}-title" data-y="${i * 200 + 5}" data-width="380">T</h2><p data-motion-id="${id}-text" data-y="${i * 200 + 55}" data-width="380">x</p></section>`).join('')}</main>`);
+  const choices = () => page.$$('.ma-choice').map(choice => choice.textContent + (choice.getAttribute('aria-checked') === 'true' ? '*' : ''));
+  page.$('.ma-dock').click(); page.drag([1, 1], [390, 90]);
+  page.point(page.document.body, 'pointerup', 390, 90);
+  assert.deepEqual([page.$('.ma-path').textContent, choices()], ['2件', ['それぞれ*', 'まとめて1つ']]);
+  page.option('reveal-fade').click();
+  page.$$('.ma-choice')[1].click();
+  assert.deepEqual([page.$('.ma-crumb[aria-current]').textContent, page.option('reveal-fade').getAttribute('aria-checked')], ['section', 'true']);
+  assert.equal(page.$$('.ma-crumb').length, 1);
+  page.key('Escape');
+
+  page.$('.ma-dock').click(); page.pick(page.$('[data-motion-id=a-title]'));
+  page.$('.ma-crumb').click();
+  assert.deepEqual(choices(), ['これだけ*', '並び2件']);
+  page.option('reveal-fade').click();
+  page.$$('.ma-choice')[1].click();
+  page.answer();
+  page.$('.ma-apply').click();
+  await wait(300);
+  assert.deepEqual(page.sent[0].ids, ['a', 'b']);
+});
+
+test('a child says that its parent already arrives with a motion', t => {
+  const page = install(t, '<section data-motion-id="s" data-ma-stagger-parent class="anim-reveal-fade"><p data-motion-id="p" style="display:block">x</p></section>');
+  page.$('.ma-dock').click(); page.pick(page.$('p'));
+  assert.equal(page.$('.ma-note').hidden, false);
+  assert.match(page.$('.ma-note').textContent, /親のsectionに「フェード」/);
+  assert.ok(page.$('.ma-crumb[data-applied]'));
+});
+
+test('a switch without a box moves only its drawn part', t => {
+  const html = style => `<button role="switch" aria-checked="false" data-motion-id="s" style="display:block;${style}"><span data-motion-id="part" data-ma-control-part style="display:block"></span>無料のみ</button>`;
+  const page = install(t, html(''));
+  const lift = getPreset('hover-lift');
+  assert.equal(targetFor(page.$('button'), lift).dataset.motionId, 'part');
+  assert.equal(fits(page.$('button'), lift), true);
+  assert.equal(fits(page.$('button'), getPreset('hover-underline')), false);
+  page.$('button').style.background = 'red';
+  assert.equal(targetFor(page.$('button'), lift).dataset.motionId, 's');
+});
+
+test('taking a trial off keeps what the page added meanwhile, and a late page is told apart from a failure', async t => {
+  const page = install(t, '<button data-motion-id="a" style="display:block">A</button>');
+  const button = page.$('[data-motion-id=a]');
+  page.$('.ma-dock').click(); page.pick(button);
+  page.option('hover-grow').click();
+  page.option('hover-grow').dispatchEvent(new page.window.Event('pointerleave'));
+  button.classList.add('anim-press-squish');
+  page.option('none').click();
+  assert.equal(button.className, 'anim-press-squish');
+  page.option('hover-lift').click();
+  page.answer();
+  page.$('.ma-apply').click();
+  await wait(400);
+  assert.match(page.$('.ma-status').textContent, /ソースには書き込みました/);
+});

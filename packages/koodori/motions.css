@@ -1,0 +1,2648 @@
+/* Generated from tailwind.css by npm run build:motion-css. */
+@layer components {
+  @layer properties;
+  .anim-press-ripple {
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-bare]:is([data-anim-run~='press'], [data-anim-preview='press']) {
+        :where(&) {
+          position: relative;
+        }
+        &::before {
+          content: '';
+          position: absolute;
+          left: var(--anim-press-x, 50%);
+          top: var(--anim-press-y, 50%);
+          inline-size: 64px;
+          block-size: 64px;
+          margin: -32px;
+          border-radius: 50%;
+          background: currentColor;
+          opacity: 0;
+          pointer-events: none;
+          animation: anim-ripple-round var(--tw-duration, var(--anim-duration, 520ms)) ease-out;
+        }
+      }
+      &:not([data-anim-bare]):is([data-anim-run~='press'], [data-anim-preview='press']) {
+        background-image: radial-gradient(circle farthest-corner at var(--anim-press-x, 50%) var(--anim-press-y, 50%), currentColor var(--anim-ripple), transparent calc(var(--anim-ripple) + 1%)), var(--anim-hover-image, linear-gradient(transparent, transparent));
+        @supports (color: color-mix(in lab, red, red)) {
+          background-image: radial-gradient(circle farthest-corner at var(--anim-press-x, 50%) var(--anim-press-y, 50%), color-mix(in srgb, currentColor var(--anim-ripple-ink), transparent) var(--anim-ripple), transparent calc(var(--anim-ripple) + 1%)), var(--anim-hover-image, linear-gradient(transparent, transparent));
+        }
+        background-size: auto, var(--anim-hover-size, auto);
+        background-position: 0% 0%, var(--anim-hover-place, 0% 0%);
+        animation: anim-ripple var(--tw-duration, var(--anim-duration, 520ms)) ease-out;
+      }
+    }
+  }
+  .anim-select-spring {
+    isolation: isolate;
+    :where(&) {
+      position: relative;
+    }
+    & > [data-anim-ghost] {
+      position: absolute;
+      z-index: -1;
+      box-sizing: border-box;
+      margin: 0;
+      pointer-events: none;
+    }
+    :where(& :is(a, button, label, [role='tab'], [role='radio'])) {
+      transition: color var(--anim-select-time, 220ms) ease;
+    }
+    & [data-anim-ghosted] {
+      background: none !important;
+      box-shadow: none !important;
+      border-color: transparent !important;
+    }
+    --anim-select-time: 260ms;
+  }
+  .anim-select-stretch {
+    isolation: isolate;
+    :where(&) {
+      position: relative;
+    }
+    & > [data-anim-ghost] {
+      position: absolute;
+      z-index: -1;
+      box-sizing: border-box;
+      margin: 0;
+      pointer-events: none;
+    }
+    :where(& :is(a, button, label, [role='tab'], [role='radio'])) {
+      transition: color var(--anim-select-time, 220ms) ease;
+    }
+    & [data-anim-ghosted] {
+      background: none !important;
+      box-shadow: none !important;
+      border-color: transparent !important;
+    }
+    --anim-select-time: 320ms;
+  }
+  .anim-select-slide {
+    isolation: isolate;
+    :where(&) {
+      position: relative;
+    }
+    & > [data-anim-ghost] {
+      position: absolute;
+      z-index: -1;
+      box-sizing: border-box;
+      margin: 0;
+      pointer-events: none;
+    }
+    :where(& :is(a, button, label, [role='tab'], [role='radio'])) {
+      transition: color var(--anim-select-time, 220ms) ease;
+    }
+    & [data-anim-ghosted] {
+      background: none !important;
+      box-shadow: none !important;
+      border-color: transparent !important;
+    }
+  }
+  .anim-notify-pop {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-in: 300ms;
+    --anim-out-default: 140ms;
+    --anim-from-scale: .9;
+    --anim-ease-default: cubic-bezier(.3,1.5,.6,1);
+    transform-origin: var(--anim-side, center);
+  }
+  .anim-open-pop {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-in: 280ms;
+    --anim-out-default: 120ms;
+    --anim-from-scale: .9;
+    --anim-ease-default: cubic-bezier(.3,1.5,.6,1);
+    transform-origin: var(--anim-side, var(--radix-popper-transform-origin, var(--transform-origin, center)));
+  }
+  .anim-open-scale {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-in: 200ms;
+    --anim-out-default: 120ms;
+    --anim-from-scale: .96;
+    transform-origin: var(--anim-side, var(--radix-popper-transform-origin, var(--transform-origin, center)));
+  }
+  .anim-hover-wiggle {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has([data-anim-part])) svg, & [data-anim-part] {
+        will-change: transform;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has([data-anim-part])) svg, & [data-anim-part] {
+        transform-origin: 50% 10%;
+      }
+      @media (hover: hover) {
+        &:hover:not(:has([data-anim-part])) svg, &:hover [data-anim-part] {
+          animation: anim-icon-wiggle var(--tw-duration, var(--anim-duration, 500ms)) ease-in-out;
+        }
+      }
+      &:is(:focus-visible, [data-anim-preview='hover']):not(:has([data-anim-part])) svg, &:is(:focus-visible, [data-anim-preview='hover']) [data-anim-part] {
+        animation: anim-icon-wiggle var(--tw-duration, var(--anim-duration, 500ms)) ease-in-out;
+      }
+    }
+  }
+  .anim-open-blur {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([open], :popover-open) {
+        animation: var(--anim-enters) var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease), var(--anim-enters) var(--anim-in-time) var(--anim-in-ease);
+      }
+      &[data-anim-preview='close'] {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold] {
+        animation: none;
+      }
+    }
+    --anim-in: 240ms;
+    --anim-out-default: 120ms;
+    --anim-enters: anim-unblur;
+  }
+  .anim-open-unfold {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([open], :popover-open) {
+        animation: var(--anim-enters) var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease), var(--anim-enters) var(--anim-in-time) var(--anim-in-ease);
+      }
+      &[data-anim-preview='close'] {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold] {
+        animation: none;
+      }
+    }
+    --anim-in: 240ms;
+    --anim-out-default: 120ms;
+    --anim-enters: anim-unfold;
+  }
+  .anim-open-slide {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    --anim-in: 300ms;
+    --anim-out-default: 200ms;
+    --anim-from-opacity: 1;
+    --anim-ease-default: cubic-bezier(.22,.9,.3,1);
+    --anim-away-x: calc(var(--anim-dir-x, 0) * 100%);
+    --anim-away-y: calc(var(--anim-dir-y, 1) * 100%);
+  }
+  .anim-notify-slide {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    --anim-in: 260ms;
+    --anim-out-default: 160ms;
+    --anim-away-x: calc(var(--anim-dir-x, 0) * (100% + 24px));
+    --anim-away-y: calc(var(--anim-dir-y, 1) * (100% + 24px));
+  }
+  .anim-notify-rise {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    --anim-in: 260ms;
+    --anim-out-default: 140ms;
+    --anim-away-y: var(--anim-rise, 12px);
+  }
+  .anim-open-drop {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    --anim-in: 240ms;
+    --anim-out-default: 140ms;
+    --anim-away-y: calc(var(--anim-rise, 12px) * -1);
+  }
+  .anim-open-rise {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    --anim-in: 240ms;
+    --anim-out-default: 140ms;
+    --anim-away-y: var(--anim-rise, 12px);
+  }
+  .anim-notify-fade {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    --anim-in: 200ms;
+    --anim-out-default: 140ms;
+  }
+  .anim-open-fade {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-from-opacity: 0;
+    --anim-from-scale: 1;
+    --anim-away-x: 0px;
+    --anim-away-y: 0px;
+    --anim-ease-default: cubic-bezier(.2,.8,.2,1);
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, var(--anim-out-default));
+    --anim-in-ease: var(--tw-ease, var(--anim-ease-default));
+    --anim-away: calc(var(--anim-base-x) + var(--anim-away-x)) calc(var(--anim-base-y) + var(--anim-away-y));
+    --anim-away-scale: calc(var(--tw-scale-x, 1) * var(--anim-from-scale)) calc(var(--tw-scale-y, 1) * var(--anim-from-scale));
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: opacity, scale, translate, display, overlay;
+      transition-duration: var(--anim-in-time);
+      transition-timing-function: var(--anim-in-ease);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        transition: opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete, overlay var(--anim-in-time) allow-discrete;
+      }
+      &:is(dialog, [popover]):not(:is([open], :popover-open)), &[hidden] {
+        opacity: var(--anim-from-opacity);
+        scale: var(--anim-away-scale);
+        translate: var(--anim-away);
+        transition-duration: var(--anim-out-time);
+        transition-timing-function: ease-in;
+        &::backdrop {
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+      }
+      @starting-style {
+        &:not([data-state]) {
+          opacity: var(--anim-from-opacity);
+          scale: var(--anim-away-scale);
+          translate: var(--anim-away);
+        }
+        &:not([data-state])::backdrop {
+          opacity: 0;
+        }
+      }
+      &[data-state] {
+        transition: none;
+      }
+      &:is([data-state='open'], [data-anim-preview='open']) {
+        animation: anim-enter var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is([data-state='closed'], [data-anim-preview='close']) {
+        animation: anim-leave var(--anim-out-time) ease-in forwards;
+      }
+      &[data-anim-hold], &[data-anim-hold]::backdrop {
+        transition: none !important;
+      }
+    }
+    --anim-in: 150ms;
+    --anim-out-default: 100ms;
+  }
+  .anim-expand-drop {
+    interpolate-size: allow-keywords;
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, 160ms);
+    --anim-in-ease: var(--tw-ease, cubic-bezier(.2,.8,.2,1));
+    @media (prefers-reduced-motion: no-preference) {
+      &:is(details)::details-content {
+        block-size: 0;
+        opacity: 0;
+        overflow: clip;
+        transition: block-size var(--anim-out-time) ease, opacity var(--anim-out-time) ease, content-visibility var(--anim-out-time) allow-discrete;
+      }
+      &:is(details)[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+        transition-duration: var(--anim-in-time);
+        transition-timing-function: var(--anim-in-ease);
+      }
+      &:is(details)[data-anim-preview='expand']::details-content {
+        animation: anim-expand var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:not(details) {
+        overflow: clip;
+        transition: block-size var(--anim-in-time) var(--anim-in-ease), opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete;
+        &[hidden] {
+          block-size: 0;
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+        @starting-style {
+          &:not([data-state]) {
+            block-size: 0;
+            opacity: 0;
+          }
+        }
+        &:is([data-state='open'], [data-anim-preview='expand']) {
+          animation: anim-expand var(--anim-in-time) var(--anim-in-ease);
+        }
+        &[data-state='closed'] {
+          animation: anim-expand var(--anim-out-time) ease reverse forwards;
+        }
+      }
+    }
+    --anim-in: 260ms;
+    @media (prefers-reduced-motion: no-preference) {
+      &:is(details) > :not(summary), &:not(details) > * {
+        transition: translate var(--anim-in-time) var(--anim-in-ease);
+      }
+      @starting-style {
+        &:is(details)[open] > :not(summary), &:not(details) > * {
+          translate: 0 var(--anim-drop, -6px);
+        }
+      }
+      &:is(details)[data-anim-preview='expand'] > :not(summary), &:not(details)[data-anim-preview='expand'] > * {
+        animation: anim-drop var(--anim-in-time) var(--anim-in-ease);
+      }
+    }
+  }
+  .anim-hover-magnet {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-hover-time: var(--anim-duration, 160ms);
+    @media (prefers-reduced-motion: no-preference) {
+      translate: calc(var(--anim-base-x) + var(--anim-px) * var(--anim-magnet, 6px)) calc(var(--anim-base-y) + var(--anim-py) * var(--anim-magnet, 6px)) var(--tw-translate-z, 0px);
+      &[data-anim-preview='hover'] {
+        animation: anim-magnet-round 1100ms ease-in-out;
+      }
+    }
+  }
+  .anim-hover-lift {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-hover-time: var(--anim-duration, 180ms);
+    @media (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) {
+        &:hover, :where([role='switch'], [role='checkbox'], [role='radio']):hover > & {
+          translate: var(--anim-base-x) calc(var(--anim-base-y) + var(--anim-lift, -2px)) var(--tw-translate-z, 0px);
+        }
+      }
+      &:is(:focus-visible, [data-anim-preview='hover']), :where([role='switch'], [role='checkbox'], [role='radio']):focus-visible > & {
+        translate: var(--anim-base-x) calc(var(--anim-base-y) + var(--anim-lift, -2px)) var(--tw-translate-z, 0px);
+      }
+    }
+  }
+  .anim-hover-nudge {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-hover-time: var(--anim-duration, 180ms);
+    @media (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) {
+        &:hover, :where([role='switch'], [role='checkbox'], [role='radio']):hover > & {
+          translate: calc(var(--anim-base-x) + var(--anim-nudge, 3px)) var(--anim-base-y) var(--tw-translate-z, 0px);
+        }
+      }
+      &:is(:focus-visible, [data-anim-preview='hover']), :where([role='switch'], [role='checkbox'], [role='radio']):focus-visible > & {
+        translate: calc(var(--anim-base-x) + var(--anim-nudge, 3px)) var(--anim-base-y) var(--tw-translate-z, 0px);
+      }
+    }
+  }
+  .anim-press-sink {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-press-time: var(--anim-duration, 100ms);
+    @media (prefers-reduced-motion: no-preference) {
+      &:is(:active, [data-anim-preview='press']):is(:active, [data-anim-preview='press']), :where([role='switch'], [role='checkbox'], [role='radio']):active > &:nth-child(n):nth-child(n) {
+        translate: var(--anim-base-x) calc(var(--anim-base-y) + var(--anim-sink, 2px)) var(--tw-translate-z, 0px);
+      }
+    }
+  }
+  .anim-hover-wave {
+    --anim-row-time: var(--tw-duration, var(--anim-duration, 240ms));
+    @media (prefers-reduced-motion: no-preference) {
+      :where(& > *) {
+        transition: translate var(--anim-row-time) cubic-bezier(.2,1.2,.4,1);
+      }
+      @media (hover: hover) {
+        & > :hover {
+          translate: 0 var(--anim-wave, -6px);
+        }
+        & > :hover + *, & > :has(+ :hover) {
+          translate: 0 calc(var(--anim-wave, -6px) / 2);
+        }
+      }
+      &[data-anim-preview='hover'] > [data-anim-lead] {
+        translate: 0 var(--anim-wave, -6px);
+      }
+      &[data-anim-preview='hover'] > [data-anim-lead] + *, &[data-anim-preview='hover'] > :has(+ [data-anim-lead]) {
+        translate: 0 calc(var(--anim-wave, -6px) / 2);
+      }
+    }
+  }
+  .anim-hover-icon {
+    --anim-part-time: var(--tw-duration, var(--anim-duration, 180ms));
+    --anim-part-ease: var(--tw-ease, cubic-bezier(.2,.8,.2,1));
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has([data-anim-part])) svg, & [data-anim-part] {
+        transition: translate var(--anim-part-time) var(--anim-part-ease);
+      }
+      @media (hover: hover) {
+        &:hover:not(:has([data-anim-part])) svg, &:hover [data-anim-part] {
+          translate: var(--anim-nudge, 3px) 0;
+        }
+      }
+      &:is(:focus-visible, [data-anim-preview='hover']):not(:has([data-anim-part])) svg, &:is(:focus-visible, [data-anim-preview='hover']) [data-anim-part] {
+        translate: var(--anim-nudge, 3px) 0;
+      }
+    }
+  }
+  .anim-value-slide {
+    &::-webkit-slider-thumb {
+      translate: var(--anim-thumb-x, 0px) 0;
+    }
+    &::-moz-range-thumb {
+      translate: var(--anim-thumb-x, 0px) 0;
+    }
+  }
+  .anim-value-spring {
+    &::-webkit-slider-thumb {
+      translate: var(--anim-thumb-x, 0px) 0;
+    }
+    &::-moz-range-thumb {
+      translate: var(--anim-thumb-x, 0px) 0;
+    }
+  }
+  .anim-hover-zoom {
+    --anim-part-time: var(--tw-duration, var(--anim-duration, 400ms));
+    --anim-part-ease: var(--tw-ease, cubic-bezier(.2,.7,.2,1));
+    &:has(> img), & :has(> img) {
+      overflow: clip;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & img {
+        transition: scale var(--anim-part-time) var(--anim-part-ease);
+        will-change: transform;
+      }
+      @media (hover: hover) {
+        &:hover img {
+          scale: var(--anim-zoom, 1.04);
+        }
+      }
+      &:is(:focus-visible, :has(:focus-visible), [data-anim-preview='hover']) img {
+        scale: var(--anim-zoom, 1.04);
+      }
+    }
+  }
+  .anim-hover-grow {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-hover-time: var(--anim-duration, 200ms);
+    @media (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) {
+        &:hover:not(:active), :where([role='switch'], [role='checkbox'], [role='radio']):hover:not(:active) > & {
+          scale: calc(var(--tw-scale-x, 1) * var(--anim-grow, 1.03)) calc(var(--tw-scale-y, 1) * var(--anim-grow, 1.03));
+        }
+      }
+      &:is(:focus-visible, [data-anim-preview='hover']):not(:active), :where([role='switch'], [role='checkbox'], [role='radio']):focus-visible:not(:active) > & {
+        scale: calc(var(--tw-scale-x, 1) * var(--anim-grow, 1.03)) calc(var(--tw-scale-y, 1) * var(--anim-grow, 1.03));
+      }
+    }
+  }
+  .anim-press-squish {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-press-time: var(--anim-duration, 120ms);
+    @media (prefers-reduced-motion: no-preference) {
+      &:is(:active, [data-anim-preview='press']), :where([role='switch'], [role='checkbox'], [role='radio']):active > & {
+        scale: calc(var(--tw-scale-x, 1) * .97) calc(var(--tw-scale-y, 1) * .97) var(--tw-scale-z, 1);
+      }
+    }
+  }
+  .anim-hover-thumb {
+    @media (prefers-reduced-motion: no-preference) {
+      &::-webkit-slider-thumb {
+        transition: scale var(--tw-duration, var(--anim-duration, var(--anim-thumb-time))) cubic-bezier(.2,.8,.2,1);
+        scale: var(--anim-thumb-size, 1);
+      }
+      &::-moz-range-thumb {
+        transition: scale var(--tw-duration, var(--anim-duration, var(--anim-thumb-time))) cubic-bezier(.2,.8,.2,1);
+        scale: var(--anim-thumb-size, 1);
+      }
+    }
+    --anim-thumb-time: 160ms;
+    @media (hover: hover) {
+      &:hover:not(:active) {
+        --anim-thumb-size: 1.15;
+      }
+    }
+    &:is(:focus-visible, [data-anim-preview='hover']):not(:active) {
+      --anim-thumb-size: 1.15;
+    }
+  }
+  .anim-press-thumb {
+    @media (prefers-reduced-motion: no-preference) {
+      &::-webkit-slider-thumb {
+        transition: scale var(--tw-duration, var(--anim-duration, var(--anim-thumb-time))) cubic-bezier(.2,.8,.2,1);
+        scale: var(--anim-thumb-size, 1);
+      }
+      &::-moz-range-thumb {
+        transition: scale var(--tw-duration, var(--anim-duration, var(--anim-thumb-time))) cubic-bezier(.2,.8,.2,1);
+        scale: var(--anim-thumb-size, 1);
+      }
+    }
+    --anim-thumb-time: 160ms;
+    &:is(:active, [data-anim-preview='press']) {
+      --anim-thumb-size: 1.25;
+    }
+  }
+  .anim-hover-tilt {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-hover-time: var(--anim-duration, 240ms);
+    @media (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) {
+        &:hover, :where([role='switch'], [role='checkbox'], [role='radio']):hover > & {
+          rotate: var(--anim-tilt, -2deg);
+        }
+      }
+      &:is(:focus-visible, [data-anim-preview='hover']), :where([role='switch'], [role='checkbox'], [role='radio']):focus-visible > & {
+        rotate: var(--anim-tilt, -2deg);
+      }
+    }
+  }
+  .anim-hover-turn {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has([data-anim-part])) svg, & [data-anim-part] {
+        will-change: transform;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has([data-anim-part])) svg, & [data-anim-part] {
+        transition: rotate var(--tw-duration, var(--anim-duration, 260ms)) cubic-bezier(.2,.8,.2,1);
+      }
+      @media (hover: hover) {
+        &:hover:not(:has([data-anim-part])) svg, &:hover [data-anim-part] {
+          rotate: var(--anim-turn, 90deg);
+        }
+      }
+      &:is(:focus-visible, [data-anim-preview='hover']):not(:has([data-anim-part])) svg, &:is(:focus-visible, [data-anim-preview='hover']) [data-anim-part] {
+        rotate: var(--anim-turn, 90deg);
+      }
+    }
+  }
+  .anim-hover-follow {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-hover-time: var(--anim-duration, 160ms);
+    --anim-lean: var(--anim-follow, var(--anim-follow-angle, 8deg));
+    @media (prefers-reduced-motion: no-preference) {
+      transform: perspective(var(--anim-follow-depth, 700px)) rotateX(calc(var(--anim-py) * var(--anim-lean))) rotateY(calc(var(--anim-px) * -1 * var(--anim-lean)));
+      &[data-anim-preview='hover'] {
+        animation: anim-follow-round 1100ms ease-in-out;
+        transition: none;
+      }
+    }
+  }
+  .anim-expand-blur {
+    interpolate-size: allow-keywords;
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, 160ms);
+    --anim-in-ease: var(--tw-ease, cubic-bezier(.2,.8,.2,1));
+    @media (prefers-reduced-motion: no-preference) {
+      &:is(details)::details-content {
+        block-size: 0;
+        opacity: 0;
+        overflow: clip;
+        transition: block-size var(--anim-out-time) ease, opacity var(--anim-out-time) ease, content-visibility var(--anim-out-time) allow-discrete;
+      }
+      &:is(details)[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+        transition-duration: var(--anim-in-time);
+        transition-timing-function: var(--anim-in-ease);
+      }
+      &:is(details)[data-anim-preview='expand']::details-content {
+        animation: anim-expand var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:not(details) {
+        overflow: clip;
+        transition: block-size var(--anim-in-time) var(--anim-in-ease), opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete;
+        &[hidden] {
+          block-size: 0;
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+        @starting-style {
+          &:not([data-state]) {
+            block-size: 0;
+            opacity: 0;
+          }
+        }
+        &:is([data-state='open'], [data-anim-preview='expand']) {
+          animation: anim-expand var(--anim-in-time) var(--anim-in-ease);
+        }
+        &[data-state='closed'] {
+          animation: anim-expand var(--anim-out-time) ease reverse forwards;
+        }
+      }
+    }
+    --anim-in: 300ms;
+    @media (prefers-reduced-motion: no-preference) {
+      &:is(details)[open] > :not(summary), &:not(details) > * {
+        animation: anim-unblur var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:is(details)[data-anim-preview='expand'] > :not(summary), &:not(details)[data-anim-preview='expand'] > * {
+        animation: anim-unblur-again var(--anim-in-time) var(--anim-in-ease);
+      }
+    }
+  }
+  .anim-expand-height {
+    interpolate-size: allow-keywords;
+    --anim-in-time: var(--tw-duration, var(--anim-duration, var(--anim-in)));
+    --anim-out-time: var(--anim-out, 160ms);
+    --anim-in-ease: var(--tw-ease, cubic-bezier(.2,.8,.2,1));
+    @media (prefers-reduced-motion: no-preference) {
+      &:is(details)::details-content {
+        block-size: 0;
+        opacity: 0;
+        overflow: clip;
+        transition: block-size var(--anim-out-time) ease, opacity var(--anim-out-time) ease, content-visibility var(--anim-out-time) allow-discrete;
+      }
+      &:is(details)[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+        transition-duration: var(--anim-in-time);
+        transition-timing-function: var(--anim-in-ease);
+      }
+      &:is(details)[data-anim-preview='expand']::details-content {
+        animation: anim-expand var(--anim-in-time) var(--anim-in-ease);
+      }
+      &:not(details) {
+        overflow: clip;
+        transition: block-size var(--anim-in-time) var(--anim-in-ease), opacity var(--anim-in-time) ease, display var(--anim-in-time) allow-discrete;
+        &[hidden] {
+          block-size: 0;
+          opacity: 0;
+          transition-duration: var(--anim-out-time);
+        }
+        @starting-style {
+          &:not([data-state]) {
+            block-size: 0;
+            opacity: 0;
+          }
+        }
+        &:is([data-state='open'], [data-anim-preview='expand']) {
+          animation: anim-expand var(--anim-in-time) var(--anim-in-ease);
+        }
+        &[data-state='closed'] {
+          animation: anim-expand var(--anim-out-time) ease reverse forwards;
+        }
+      }
+    }
+    --anim-in: 220ms;
+  }
+  .anim-reveal-settle {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-fade;
+    --anim-in: 800ms;
+    &:has(> img), & :has(> img) {
+      overflow: clip;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & img {
+        will-change: transform;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) img {
+        animation: anim-settle var(--tw-duration, var(--anim-duration, 800ms)) var(--tw-ease, cubic-bezier(.22,1,.36,1)) var(--anim-settle-delay, 0ms) backwards;
+      }
+    }
+  }
+  .anim-add-open {
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='add'], [data-anim-preview='add']) {
+        animation: var(--anim-add-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, cubic-bezier(.2,.8,.2,1)) var(--anim-add-delay, 0ms) backwards;
+      }
+    }
+    --anim-add-name: anim-row-open;
+    --anim-in: 320ms;
+    interpolate-size: allow-keywords;
+    &:is([data-anim-run~='add'], [data-anim-preview='add']) {
+      overflow: clip;
+    }
+  }
+  .anim-scroll-drift {
+    view-timeline: --anim-frame;
+    &:has(> img), & :has(> img) {
+      overflow: clip;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        &:not([data-anim-preview]) img {
+          animation: anim-drift linear both;
+          animation-timeline: --anim-frame;
+        }
+      }
+      &[data-anim-preview='scroll'] img {
+        animation: anim-drift 1100ms ease-in-out both;
+      }
+    }
+  }
+  .anim-hover-roll {
+    @media (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) {
+        &:hover {
+          overflow: clip;
+          animation: anim-roll-words var(--tw-duration, var(--anim-duration, 340ms)) var(--tw-ease, cubic-bezier(.3,.8,.3,1));
+        }
+      }
+      &:is(:focus-visible, [data-anim-preview='hover']) {
+        overflow: clip;
+        animation: anim-roll-words var(--tw-duration, var(--anim-duration, 340ms)) var(--tw-ease, cubic-bezier(.3,.8,.3,1));
+      }
+    }
+  }
+  .anim-add-flash {
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='add'], [data-anim-preview='add']) {
+        animation: var(--anim-add-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, cubic-bezier(.2,.8,.2,1)) var(--anim-add-delay, 0ms) backwards;
+      }
+    }
+    --anim-add-name: anim-flash;
+    --anim-in: 1200ms;
+    &:is([data-anim-run~='add'], [data-anim-preview='add']) {
+      background-image: linear-gradient(currentColor 0 0);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-image: linear-gradient(color-mix(in srgb, currentColor var(--anim-ripple-ink), transparent) 0 0);
+      }
+    }
+  }
+  .anim-reveal-soft {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-soft;
+    --anim-in: 800ms;
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        --anim-edge: 100%;
+        mask-image: linear-gradient(100deg, #000 var(--anim-edge), transparent calc(var(--anim-edge) + 40%));
+        mask-size: var(--anim-reach) 100%;
+        mask-repeat: no-repeat;
+      }
+    }
+  }
+  .anim-reveal-flip {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-reveal-name: anim-flip;
+    --anim-in: 640ms;
+    --anim-reveal-ease: cubic-bezier(.35,.6,.3,1);
+  }
+  .anim-reveal-pop {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-reveal-name: anim-arrive-pop;
+    --anim-in: 520ms;
+  }
+  .anim-reveal-scale {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    --anim-reveal-name: anim-scale;
+    --anim-in: 420ms;
+  }
+  .anim-reveal-blur {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-blur;
+    --anim-in: 480ms;
+  }
+  .anim-reveal-drop {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-fall;
+    --anim-in: 480ms;
+  }
+  .anim-reveal-fade {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-fade;
+    --anim-in: 400ms;
+  }
+  .anim-reveal-right {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-slide-right;
+    --anim-in: 480ms;
+  }
+  .anim-reveal-rise {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-rise;
+    --anim-in: 480ms;
+  }
+  .anim-reveal-slide {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-slide;
+    --anim-in: 480ms;
+  }
+  .anim-reveal-up {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-wipe-up;
+    --anim-in: 640ms;
+  }
+  .anim-reveal-wipe {
+    &:is(img) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-anim-seen='wait'] {
+        opacity: 0;
+      }
+      &:is([data-anim-seen='run'], [data-anim-preview='reveal']) {
+        animation: var(--anim-reveal-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, var(--anim-reveal-ease, cubic-bezier(.22,1,.36,1))) var(--anim-delay, var(--anim-stagger-delay, 0ms)) backwards;
+      }
+    }
+    --anim-reveal-name: anim-wipe;
+    --anim-in: 600ms;
+  }
+  .anim-toggle-pop {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has([data-anim-part])) svg, & [data-anim-part] {
+        will-change: transform;
+      }
+    }
+    &:not(:has([data-anim-part], svg)) {
+      @media (prefers-reduced-motion: no-preference) {
+        will-change: transform;
+      }
+    }
+    --anim-part-time: var(--tw-duration, var(--anim-duration, 300ms));
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='on'], [data-anim-preview='on']):not(:has([data-anim-part], svg)), &:is([data-anim-run~='on'], [data-anim-preview='on']):not(:has([data-anim-part])) svg, &:is([data-anim-run~='on'], [data-anim-preview='on']) [data-anim-part] {
+        animation: anim-icon-pop var(--anim-part-time) ease-out;
+      }
+    }
+  }
+  .anim-toggle-burst {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has([data-anim-part])) svg, & [data-anim-part] {
+        will-change: transform;
+      }
+    }
+    --anim-part-time: var(--tw-duration, var(--anim-duration, 480ms));
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='on'], [data-anim-preview='on']):not(:has([data-anim-part])) svg, &:is([data-anim-run~='on'], [data-anim-preview='on']) [data-anim-part] {
+        animation: anim-burst var(--anim-part-time) ease-out;
+      }
+    }
+  }
+  .anim-toggle-melt {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has([data-anim-part])) svg, & [data-anim-part] {
+        will-change: transform;
+      }
+    }
+    --anim-part-time: var(--tw-duration, var(--anim-duration, 260ms));
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='on'], [data-anim-preview='on']):not(:has([data-anim-part])) svg, &:is([data-anim-run~='on'], [data-anim-preview='on']) [data-anim-part] {
+        animation: anim-melt var(--anim-part-time) cubic-bezier(.2,.8,.2,1);
+      }
+    }
+  }
+  .anim-toggle-turn {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(:has([data-anim-part])) svg, & [data-anim-part] {
+        will-change: transform;
+      }
+    }
+    --anim-part-time: var(--tw-duration, var(--anim-duration, 320ms));
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='on'], [data-anim-preview='on']):not(:has([data-anim-part])) svg, &:is([data-anim-run~='on'], [data-anim-preview='on']) [data-anim-part] {
+        animation: anim-icon-turn var(--anim-part-time) cubic-bezier(.3,1.4,.6,1);
+      }
+    }
+  }
+  .anim-notify-bump {
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='text'], [data-anim-preview='text']) {
+        animation: anim-bump var(--tw-duration, var(--anim-duration, 260ms)) ease-out;
+      }
+    }
+  }
+  .anim-press-pop {
+    @media (prefers-reduced-motion: no-preference) {
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='press'], [data-anim-preview='press']) {
+        animation: anim-pop var(--tw-duration, var(--anim-duration, 240ms)) var(--tw-ease, ease-out);
+      }
+    }
+  }
+  .anim-scroll-leave {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        &:not([data-anim-preview]) {
+          animation: var(--anim-scroll-name) linear both;
+          animation-timeline: view();
+          animation-range: var(--anim-scroll-range);
+        }
+      }
+      &[data-anim-preview='scroll'] {
+        animation: var(--anim-scroll-name) 900ms ease-in-out both;
+      }
+    }
+    --anim-scroll-name: anim-scroll-leave;
+    --anim-scroll-range: exit 0% exit 100%;
+  }
+  .anim-scroll-rise {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        &:not([data-anim-preview]) {
+          animation: var(--anim-scroll-name) linear both;
+          animation-timeline: view();
+          animation-range: var(--anim-scroll-range);
+        }
+      }
+      &[data-anim-preview='scroll'] {
+        animation: var(--anim-scroll-name) 900ms ease-in-out both;
+      }
+    }
+    --anim-scroll-name: anim-scroll-in;
+    --anim-scroll-range: entry 0% entry 100%;
+  }
+  .anim-scroll-zoom {
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) {
+        &:not([data-anim-preview]) {
+          animation: var(--anim-scroll-name) linear both;
+          animation-timeline: view();
+          animation-range: var(--anim-scroll-range);
+        }
+      }
+      &[data-anim-preview='scroll'] {
+        animation: var(--anim-scroll-name) 900ms ease-in-out both;
+      }
+    }
+    --anim-scroll-name: anim-scroll-zoom;
+    --anim-scroll-range: entry 0% entry 100%;
+  }
+  .anim-add-rise {
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='add'], [data-anim-preview='add']) {
+        animation: var(--anim-add-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, cubic-bezier(.2,.8,.2,1)) var(--anim-add-delay, 0ms) backwards;
+      }
+    }
+    --anim-base-x: var(--tw-translate-x, 0px);
+    --anim-base-y: var(--tw-translate-y, 0px);
+    --anim-add-name: anim-rise;
+    --anim-in: 360ms;
+  }
+  .anim-add-fade {
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='add'], [data-anim-preview='add']) {
+        animation: var(--anim-add-name) var(--tw-duration, var(--anim-duration, var(--anim-in))) var(--tw-ease, cubic-bezier(.2,.8,.2,1)) var(--anim-add-delay, 0ms) backwards;
+      }
+    }
+    --anim-add-name: anim-fade;
+    --anim-in: 300ms;
+  }
+  .anim-hover-swap {
+    @media (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) {
+        &:hover:not(:has([data-anim-part])) svg, &:hover [data-anim-part] {
+          animation: anim-icon-swap var(--tw-duration, var(--anim-duration, 360ms)) linear;
+        }
+      }
+      &:is(:focus-visible, [data-anim-preview='hover']):not(:has([data-anim-part])) svg, &:is(:focus-visible, [data-anim-preview='hover']) [data-anim-part] {
+        animation: anim-icon-swap var(--tw-duration, var(--anim-duration, 360ms)) linear;
+      }
+    }
+  }
+  .anim-toggle-draw {
+    --anim-part-time: var(--tw-duration, var(--anim-duration, 220ms));
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='on'], [data-anim-preview='on']):not(:has([data-anim-part])) svg, &:is([data-anim-run~='on'], [data-anim-preview='on']) [data-anim-part] {
+        animation: anim-draw var(--anim-part-time) cubic-bezier(.4,0,.2,1);
+      }
+    }
+  }
+  .anim-notify-roll {
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='text'], [data-anim-preview='text']) {
+        animation: anim-roll var(--tw-duration, var(--anim-duration, 280ms)) cubic-bezier(.2,.8,.2,1);
+      }
+    }
+  }
+  .anim-notify-shake {
+    @media (prefers-reduced-motion: no-preference) {
+      &:is([data-anim-run~='invalid'], [data-anim-preview='invalid']) {
+        animation: anim-shake var(--tw-duration, var(--anim-duration, 300ms)) ease-in-out;
+      }
+    }
+  }
+  .anim-hover-center {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    background-image: var(--anim-hover-image);
+    background-size: var(--anim-hover-size);
+    background-position: var(--anim-hover-place);
+    background-repeat: no-repeat;
+    @media (hover: hover) {
+      &:hover {
+        --anim-hover-size: var(--anim-hover-full);
+        --anim-hover-place: var(--anim-hover-in);
+      }
+    }
+    &:is(:focus-visible, [data-anim-preview='hover']) {
+      --anim-hover-size: var(--anim-hover-full);
+      --anim-hover-place: var(--anim-hover-in);
+    }
+    --anim-hover-place: var(--anim-hover-out);
+    --anim-hover-image: linear-gradient(currentColor, currentColor);
+    --anim-hover-size: 0% var(--anim-underline-thickness, 1.5px);
+    --anim-hover-full: 100% var(--anim-underline-thickness, 1.5px);
+    background-origin: content-box;
+    &:is(button, summary, [role='button'], [role='tab']) {
+      --anim-underline-y: min(100%, calc(50% + .75em + 2px));
+    }
+    --anim-hover-time: var(--anim-duration, 220ms);
+    --anim-hover-in: 50% var(--anim-underline-y, 100%);
+    --anim-hover-out: 50% var(--anim-underline-y, 100%);
+  }
+  .anim-hover-underline {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    background-image: var(--anim-hover-image);
+    background-size: var(--anim-hover-size);
+    background-position: var(--anim-hover-place);
+    background-repeat: no-repeat;
+    @media (hover: hover) {
+      &:hover {
+        --anim-hover-size: var(--anim-hover-full);
+        --anim-hover-place: var(--anim-hover-in);
+      }
+    }
+    &:is(:focus-visible, [data-anim-preview='hover']) {
+      --anim-hover-size: var(--anim-hover-full);
+      --anim-hover-place: var(--anim-hover-in);
+    }
+    --anim-hover-place: var(--anim-hover-out);
+    --anim-hover-image: linear-gradient(currentColor, currentColor);
+    --anim-hover-size: 0% var(--anim-underline-thickness, 1.5px);
+    --anim-hover-full: 100% var(--anim-underline-thickness, 1.5px);
+    background-origin: content-box;
+    &:is(button, summary, [role='button'], [role='tab']) {
+      --anim-underline-y: min(100%, calc(50% + .75em + 2px));
+    }
+    --anim-hover-time: var(--anim-duration, 220ms);
+    --anim-hover-in: 0% var(--anim-underline-y, 100%);
+    --anim-hover-out: 100% var(--anim-underline-y, 100%);
+  }
+  .anim-hover-fill {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    background-image: var(--anim-hover-image);
+    background-size: var(--anim-hover-size);
+    background-position: var(--anim-hover-place);
+    background-repeat: no-repeat;
+    @media (hover: hover) {
+      &:hover {
+        --anim-hover-size: var(--anim-hover-full);
+        --anim-hover-place: var(--anim-hover-in);
+      }
+    }
+    &:is(:focus-visible, [data-anim-preview='hover']) {
+      --anim-hover-size: var(--anim-hover-full);
+      --anim-hover-place: var(--anim-hover-in);
+    }
+    --anim-hover-place: var(--anim-hover-out);
+    --anim-hover-image: linear-gradient(currentColor 0 0);
+    @supports (color: color-mix(in lab, red, red)) {
+      --anim-hover-image: linear-gradient(color-mix(in srgb, currentColor var(--anim-fill, 14%), transparent) 0 0);
+    }
+    --anim-hover-full: 100% 100%;
+    --anim-hover-time: var(--anim-duration, 280ms);
+    --anim-hover-size: 0% 100%;
+    --anim-hover-in: 0% 0%;
+    --anim-hover-out: 100% 0%;
+  }
+  .anim-hover-flood {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    background-image: var(--anim-hover-image);
+    background-size: var(--anim-hover-size);
+    background-position: var(--anim-hover-place);
+    background-repeat: no-repeat;
+    @media (hover: hover) {
+      &:hover {
+        --anim-hover-size: var(--anim-hover-full);
+        --anim-hover-place: var(--anim-hover-in);
+      }
+    }
+    &:is(:focus-visible, [data-anim-preview='hover']) {
+      --anim-hover-size: var(--anim-hover-full);
+      --anim-hover-place: var(--anim-hover-in);
+    }
+    --anim-hover-place: var(--anim-hover-out);
+    --anim-hover-image: linear-gradient(currentColor 0 0);
+    @supports (color: color-mix(in lab, red, red)) {
+      --anim-hover-image: linear-gradient(color-mix(in srgb, currentColor var(--anim-fill, 14%), transparent) 0 0);
+    }
+    --anim-hover-full: 100% 100%;
+    --anim-hover-time: var(--anim-duration, 280ms);
+    --anim-hover-size: 100% 0%;
+    --anim-hover-in: 0% 100%;
+    --anim-hover-out: 0% 0%;
+  }
+  .anim-hover-dim {
+    --anim-row-time: var(--tw-duration, var(--anim-duration, 200ms));
+    :where(& > *) {
+      transition: opacity var(--anim-row-time) ease;
+    }
+    @media (hover: hover) {
+      &:has(> :hover) > :not(:hover) {
+        opacity: var(--anim-dim, .4);
+      }
+    }
+    &[data-anim-preview='hover'] > :not([data-anim-lead]) {
+      opacity: var(--anim-dim, .4) !important;
+    }
+  }
+  .anim-toggle-smooth {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & *, & *::before, & *::after, &::before, &::after {
+        transition: translate var(--anim-part-time) var(--anim-part-ease), transform var(--anim-part-time) var(--anim-part-ease), inset var(--anim-part-time) var(--anim-part-ease), scale var(--anim-part-time) var(--anim-part-ease), rotate var(--anim-part-time) var(--anim-part-ease), color var(--anim-part-time), background-color var(--anim-part-time), border-color var(--anim-part-time), fill var(--anim-part-time), stroke var(--anim-part-time), opacity var(--anim-part-time);
+      }
+    }
+    --anim-toggle-time: var(--anim-duration, 180ms);
+    --anim-toggle-ease: cubic-bezier(.4,0,.2,1);
+    --anim-part-time: var(--tw-duration, var(--anim-duration, 180ms));
+    --anim-part-ease: var(--tw-ease, cubic-bezier(.4,0,.2,1));
+  }
+  .anim-toggle-spring {
+    @media (prefers-reduced-motion: no-preference) {
+      &:not(.transition-none) {
+        --anim-color-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-color-ease: var(--tw-ease, ease);
+        --anim-move-time: var(--tw-duration, var(--anim-toggle-time, var(--anim-hover-time, var(--anim-press-time, 0ms))));
+        --anim-move-ease: var(--tw-ease, var(--anim-toggle-ease, cubic-bezier(.2,.8,.2,1)));
+        --anim-scale-time: var(--tw-duration, var(--anim-press-time, var(--anim-toggle-time, var(--anim-hover-time, 0ms))));
+        transition-property: translate, rotate, transform, inset, scale, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, background-size;
+        transition-duration: var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-move-time), var(--anim-scale-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time), var(--anim-color-time);
+        transition-timing-function: var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-move-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease), var(--anim-color-ease);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      & *, & *::before, & *::after, &::before, &::after {
+        transition: translate var(--anim-part-time) var(--anim-part-ease), transform var(--anim-part-time) var(--anim-part-ease), inset var(--anim-part-time) var(--anim-part-ease), scale var(--anim-part-time) var(--anim-part-ease), rotate var(--anim-part-time) var(--anim-part-ease), color var(--anim-part-time), background-color var(--anim-part-time), border-color var(--anim-part-time), fill var(--anim-part-time), stroke var(--anim-part-time), opacity var(--anim-part-time);
+      }
+    }
+    --anim-toggle-time: var(--anim-duration, 360ms);
+    --anim-toggle-ease: linear(0, .082, .267, .483, .685, .848, .965, 1.038, 1.074, 1.084, 1.077, 1.061, 1.043, 1.026, 1.013, 1.003, .997, .994, .993, .994, 1);
+    --anim-part-time: var(--tw-duration, var(--anim-duration, 360ms));
+    --anim-part-ease: var(--tw-ease, linear(0, .082, .267, .483, .685, .848, .965, 1.038, 1.074, 1.084, 1.077, 1.061, 1.043, 1.026, 1.013, 1.003, .997, .994, .993, .994, 1));
+  }
+  .anim-stagger {
+    & > :nth-child(2) {
+      --anim-stagger-delay: 60ms;
+    }
+    & > :nth-child(3) {
+      --anim-stagger-delay: 120ms;
+    }
+    & > :nth-child(4) {
+      --anim-stagger-delay: 180ms;
+    }
+    & > :nth-child(5) {
+      --anim-stagger-delay: 240ms;
+    }
+    & > :nth-child(6) {
+      --anim-stagger-delay: 300ms;
+    }
+    & > :nth-child(7) {
+      --anim-stagger-delay: 360ms;
+    }
+    & > :nth-child(n+8) {
+      --anim-stagger-delay: 420ms;
+    }
+  }
+  .anim-stagger-reverse {
+    & > :nth-last-child(2) {
+      --anim-stagger-delay: 60ms;
+    }
+    & > :nth-last-child(3) {
+      --anim-stagger-delay: 120ms;
+    }
+    & > :nth-last-child(4) {
+      --anim-stagger-delay: 180ms;
+    }
+    & > :nth-last-child(5) {
+      --anim-stagger-delay: 240ms;
+    }
+    & > :nth-last-child(6) {
+      --anim-stagger-delay: 300ms;
+    }
+    & > :nth-last-child(7) {
+      --anim-stagger-delay: 360ms;
+    }
+    & > :nth-last-child(n+8) {
+      --anim-stagger-delay: 420ms;
+    }
+  }
+  .anim-from-bottom {
+    --anim-dir-x: 0;
+    --anim-dir-y: 1;
+    --anim-side: bottom;
+  }
+  .anim-from-left {
+    --anim-dir-x: -1;
+    --anim-dir-y: 0;
+    --anim-side: left;
+  }
+  .anim-from-right {
+    --anim-dir-x: 1;
+    --anim-dir-y: 0;
+    --anim-side: right;
+  }
+  .anim-from-top {
+    --anim-dir-x: 0;
+    --anim-dir-y: -1;
+    --anim-side: top;
+  }
+  .anim-delay-0 {
+    --anim-delay: calc(0 * 60ms);
+  }
+  .anim-delay-1 {
+    --anim-delay: calc(1 * 60ms);
+  }
+  .anim-delay-2 {
+    --anim-delay: calc(2 * 60ms);
+  }
+  .anim-delay-3 {
+    --anim-delay: calc(3 * 60ms);
+  }
+  .anim-delay-4 {
+    --anim-delay: calc(4 * 60ms);
+  }
+  .anim-delay-5 {
+    --anim-delay: calc(5 * 60ms);
+  }
+  .anim-delay-6 {
+    --anim-delay: calc(6 * 60ms);
+  }
+  .anim-delay-7 {
+    --anim-delay: calc(7 * 60ms);
+  }
+  .anim-once {
+    --anim-once: 1;
+  }
+  @property --anim-stagger-delay {
+    syntax: '<time>';
+    inherits: false;
+    initial-value: 0ms;
+  }
+  @property --anim-base-x {
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --anim-base-y {
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --anim-hover-time {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --anim-press-time {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --anim-toggle-time {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --anim-toggle-ease {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --anim-dir-x {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --anim-dir-y {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --anim-hover-image {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --anim-hover-size {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --anim-hover-place {
+    syntax: '*';
+    inherits: false;
+  }
+  @property --anim-px {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+  @property --anim-py {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+  @property --anim-edge {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+  }
+  @property --anim-reach {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 100%;
+  }
+  @property --anim-ripple {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+  }
+  @property --anim-ripple-ink {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+  }
+  @property --anim-side {
+    syntax: '*';
+    inherits: false;
+  }
+  @keyframes anim-pop {
+    30% {
+      scale: calc(var(--tw-scale-x, 1) * .95) calc(var(--tw-scale-y, 1) * .95) var(--tw-scale-z, 1);
+    }
+    65% {
+      scale: calc(var(--tw-scale-x, 1) * 1.03) calc(var(--tw-scale-y, 1) * 1.03) var(--tw-scale-z, 1);
+    }
+  }
+  @keyframes anim-icon-pop {
+    0% {
+      scale: .7;
+    }
+    55% {
+      scale: 1.18;
+    }
+  }
+  @keyframes anim-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes anim-enter {
+    from {
+      opacity: var(--anim-from-opacity);
+      scale: var(--anim-away-scale);
+      translate: var(--anim-away);
+    }
+  }
+  @keyframes anim-leave {
+    to {
+      opacity: var(--anim-from-opacity);
+      scale: var(--anim-away-scale);
+      translate: var(--anim-away);
+    }
+  }
+  @keyframes anim-expand {
+    from {
+      block-size: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes anim-drop {
+    from {
+      translate: 0 var(--anim-drop, -6px);
+    }
+  }
+  @keyframes anim-bump {
+    40% {
+      scale: var(--anim-bump, 1.25);
+    }
+  }
+  @keyframes anim-shake {
+    20%, 60% {
+      translate: calc(var(--anim-shake, 4px) * -1) 0;
+    }
+    40%, 80% {
+      translate: var(--anim-shake, 4px) 0;
+    }
+  }
+  @keyframes anim-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes anim-rise {
+    from {
+      opacity: 0;
+      translate: var(--anim-base-x) calc(var(--anim-base-y) + var(--anim-rise, 12px)) var(--tw-translate-z, 0px);
+    }
+  }
+  @keyframes anim-slide {
+    from {
+      opacity: 0;
+      translate: calc(var(--anim-base-x) - var(--anim-slide, 16px)) var(--anim-base-y) var(--tw-translate-z, 0px);
+    }
+  }
+  @keyframes anim-scale {
+    from {
+      opacity: 0;
+      scale: calc(var(--tw-scale-x, 1) * .9) calc(var(--tw-scale-y, 1) * .9) var(--tw-scale-z, 1);
+    }
+  }
+  @keyframes anim-blur {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+    }
+  }
+  @keyframes anim-wipe {
+    from {
+      clip-path: inset(-24px calc(100% + 24px) -24px -24px);
+    }
+    to {
+      clip-path: inset(-24px calc(100% - var(--anim-reach) - 24px) -24px -24px);
+    }
+  }
+  @keyframes anim-icon-swap {
+    45% {
+      translate: 110% 0;
+      opacity: 0;
+      animation-timing-function: step-end;
+    }
+    46% {
+      translate: -110% 0;
+      opacity: 0;
+      animation-timing-function: ease-out;
+    }
+  }
+  @keyframes anim-icon-wiggle {
+    20%, 60% {
+      rotate: 14deg;
+    }
+    40%, 80% {
+      rotate: -12deg;
+    }
+  }
+  @keyframes anim-icon-turn {
+    from {
+      rotate: -90deg;
+      scale: .7;
+    }
+  }
+  @keyframes anim-burst {
+    0% {
+      scale: .6;
+      outline: 3px solid currentColor;
+      outline-offset: -4px;
+      border-radius: 50%;
+    }
+    45% {
+      scale: 1.2;
+    }
+    100% {
+      outline: 0 solid transparent;
+      outline-offset: 12px;
+      border-radius: 50%;
+    }
+  }
+  @keyframes anim-ripple {
+    from {
+      --anim-ripple: 0%;
+      --anim-ripple-ink: 26%;
+    }
+    55% {
+      --anim-ripple-ink: 20%;
+    }
+    to {
+      --anim-ripple: 100%;
+      --anim-ripple-ink: 0%;
+    }
+  }
+  @keyframes anim-ripple-round {
+    from {
+      scale: .2;
+      opacity: .26;
+    }
+    55% {
+      opacity: .2;
+    }
+    to {
+      scale: 1;
+      opacity: 0;
+    }
+  }
+  @keyframes anim-unblur {
+    from {
+      filter: blur(8px);
+    }
+  }
+  @keyframes anim-unblur-again {
+    from {
+      filter: blur(8px);
+    }
+  }
+  @keyframes anim-unfold {
+    from {
+      clip-path: inset(calc(-60px + max(0, var(--anim-dir-y, -1)) * (100% + 60px)) calc(-60px + max(0, var(--anim-dir-x, 0) * -1) * (100% + 60px)) calc(-60px + max(0, var(--anim-dir-y, -1) * -1) * (100% + 60px)) calc(-60px + max(0, var(--anim-dir-x, 0)) * (100% + 60px)));
+    }
+    to {
+      clip-path: inset(-60px);
+    }
+  }
+  @keyframes anim-roll {
+    from {
+      opacity: 0;
+      translate: 0 70%;
+    }
+  }
+  @keyframes anim-fall {
+    from {
+      opacity: 0;
+      translate: var(--anim-base-x) calc(var(--anim-base-y) - var(--anim-rise, 12px)) var(--tw-translate-z, 0px);
+    }
+  }
+  @keyframes anim-slide-right {
+    from {
+      opacity: 0;
+      translate: calc(var(--anim-base-x) + var(--anim-slide, 16px)) var(--anim-base-y) var(--tw-translate-z, 0px);
+    }
+  }
+  @keyframes anim-arrive-pop {
+    0% {
+      opacity: 0;
+      scale: calc(var(--tw-scale-x, 1) * .85) calc(var(--tw-scale-y, 1) * .85);
+    }
+    60% {
+      opacity: 1;
+      scale: calc(var(--tw-scale-x, 1) * 1.03) calc(var(--tw-scale-y, 1) * 1.03);
+    }
+  }
+  @keyframes anim-wipe-up {
+    from {
+      clip-path: inset(calc(100% + 24px) -24px -24px);
+    }
+    to {
+      clip-path: inset(-24px);
+    }
+  }
+  @keyframes anim-flip {
+    from {
+      opacity: 0;
+      transform-origin: 50% 100%;
+      transform: perspective(500px) rotateX(80deg);
+    }
+    25% {
+      opacity: 1;
+    }
+    to {
+      transform-origin: 50% 100%;
+      transform: perspective(500px);
+    }
+  }
+  @keyframes anim-settle {
+    from {
+      scale: 1.12;
+    }
+  }
+  @keyframes anim-scroll-in {
+    from {
+      opacity: 0;
+      translate: var(--anim-base-x) calc(var(--anim-base-y) + var(--anim-far, 40px)) var(--tw-translate-z, 0px);
+    }
+  }
+  @keyframes anim-scroll-zoom {
+    from {
+      opacity: .3;
+      scale: calc(var(--tw-scale-x, 1) * .86) calc(var(--tw-scale-y, 1) * .86);
+    }
+  }
+  @keyframes anim-scroll-leave {
+    to {
+      opacity: 0;
+      scale: calc(var(--tw-scale-x, 1) * .94) calc(var(--tw-scale-y, 1) * .94);
+    }
+  }
+  @keyframes anim-drift {
+    from {
+      scale: 1.16;
+      translate: 0 -7%;
+    }
+    to {
+      scale: 1.16;
+      translate: 0 7%;
+    }
+  }
+  @keyframes anim-roll-words {
+    from {
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 currentColor, 0 2.2em transparent;
+    }
+    to {
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 -2.2em transparent, 0 0 currentColor;
+    }
+  }
+  @keyframes anim-follow-round {
+    25% {
+      --anim-px: -1;
+      --anim-py: -1;
+    }
+    50% {
+      --anim-px: 1;
+      --anim-py: -.6;
+    }
+    75% {
+      --anim-px: .8;
+      --anim-py: 1;
+    }
+  }
+  @keyframes anim-magnet-round {
+    0%, 100% {
+      translate: var(--anim-base-x) var(--anim-base-y);
+    }
+    30% {
+      translate: calc(var(--anim-base-x) - var(--anim-magnet, 6px)) calc(var(--anim-base-y) - var(--anim-magnet, 6px) / 2);
+    }
+    65% {
+      translate: calc(var(--anim-base-x) + var(--anim-magnet, 6px)) calc(var(--anim-base-y) + var(--anim-magnet, 6px) / 2);
+    }
+  }
+  @keyframes anim-melt {
+    from {
+      opacity: 0;
+      scale: .6;
+      filter: blur(4px);
+    }
+  }
+  @keyframes anim-soft {
+    from {
+      --anim-edge: -40%;
+    }
+    to {
+      --anim-edge: 100%;
+    }
+  }
+  @keyframes anim-row-open {
+    from {
+      block-size: 0;
+      padding-block: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes anim-flash {
+    from {
+      --anim-ripple-ink: 16%;
+    }
+    to {
+      --anim-ripple-ink: 0%;
+    }
+  }
+  @layer properties {
+    @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+      *, ::before, ::after, ::backdrop {
+        --anim-stagger-delay: 0ms;
+        --anim-base-x: 0px;
+        --anim-base-y: 0px;
+        --anim-hover-time: initial;
+        --anim-press-time: initial;
+        --anim-toggle-time: initial;
+        --anim-toggle-ease: initial;
+        --anim-dir-x: initial;
+        --anim-dir-y: initial;
+        --anim-hover-image: initial;
+        --anim-hover-size: initial;
+        --anim-hover-place: initial;
+        --anim-px: 0;
+        --anim-py: 0;
+        --anim-edge: 0%;
+        --anim-reach: 100%;
+        --anim-ripple: 0%;
+        --anim-ripple-ink: 0%;
+        --anim-side: initial;
+      }
+    }
+  }
+}
