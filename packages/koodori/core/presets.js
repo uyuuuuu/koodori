@@ -103,7 +103,17 @@ export const recommend = (target, trigger) => presets.filter(preset => preset.ta
 
 const names = Object.keys(triggers).join('|');
 const motionPattern = new RegExp(`^anim-(?:(?:${names})-[a-z-]+|once|delay-\\d+|from-(?:top|right|bottom|left))$`);
-export const isMotionClass = value => motionPattern.test(value);
+
+/** Tailwind's own way to give a class to the children: all of them, the first or the last. */
+const CHILDREN = { '': '', each: '*:', first: '*:first:', last: '*:last:' };
+export const placesWithin = Object.keys(CHILDREN);
+export const withinClass = (within, name) => CHILDREN[within] + name;
+/** `*:first:anim-hover-grow` is the motion `anim-hover-grow` of the first child. */
+export function readClass(value) {
+  const within = placesWithin.findLast(key => value.startsWith(CHILDREN[key]));
+  return { within, name: value.slice(CHILDREN[within].length) };
+}
+export const isMotionClass = value => motionPattern.test(readClass(value).name);
 
 /** Classes that are replaced together when a motion of this trigger is written. */
 export function belongsTo(trigger, name) {

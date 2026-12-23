@@ -108,3 +108,14 @@ test('after the start, only what has changed is looked at, and changes are still
   assert.equal(searches, 0);
   stop();
 });
+
+test('a motion given to the children plays on the child, not on what holds them', async t => {
+  const { $ } = page(t, `<div id="all" class="*:anim-press-pop *:anim-toggle-pop"><button id="a" aria-checked="false"><i>A</i></button><button id="b" aria-checked="false">B</button></div>
+    <div id="one" class="*:first:anim-press-pop"><button id="c">C</button><button id="d">D</button></div>`);
+  const stop = setupMotion();
+  $('i').click(); $('#c').click(); $('#d').click();
+  $('#b').setAttribute('aria-checked', 'true');
+  await wait(0);
+  assert.deepEqual(['#a', '#b', '#c', '#d', '#all'].map(id => $(id).getAttribute('data-anim-run')), ['press', 'on', 'press', null, null]);
+  stop();
+});

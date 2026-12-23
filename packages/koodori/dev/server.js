@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import ts from 'typescript';
-import { belongsTo, getPreset, isMotionClass, motionClass, triggers } from '../core/presets.js';
+import { belongsTo, getPreset, isMotionClass, motionClass, placesWithin, readClass, triggers, withinClass } from '../core/presets.js';
 import { enumerateTargets, spreadWithoutClass } from './instrument.js';
 import { editClasses } from './source-classes.js';
 
@@ -60,7 +60,7 @@ export function createSourceEditor({ root, sources = ['src'] }) {
         undo.delete(request.token);
         return { ok:true, message:'ソースへの変更を取り消しました。' };
       }
-      const { action = 'apply', ids, presetId, side, stagger = false, staggerGroup, componentHosts = {}, confirmedShared = [], replaces = [] } = request;
+      const { action = 'apply', ids, presetId, side, stagger = false, staggerGroup, componentHosts = {}, confirmedShared = [], replaces = [], within = {} } = request;
       const removing = action==='remove';
       const preset = getPreset(presetId);
       const trigger = removing ? request.trigger : preset?.trigger;
@@ -71,7 +71,8 @@ export function createSourceEditor({ root, sources = ['src'] }) {
       // Only whole class names that Studio has shown, and never one of ours.
       if (!Array.isArray(replaces) || replaces.length > 8 || (removing && replaces.length) || replaces.some(name => typeof name !== 'string' || !/^[^\s"'`\\{}<>$]{1,100}$/.test(name) || isMotionClass(name))) throw new Error('Invalid class to replace.');
       const replaced = new Set();
-      const outdated = c => belongsTo(trigger,c) || (replaces.includes(c) && Boolean(replaced.add(c)));
+      if (!within || typeof within !== 'object' || Object.entries(within).some(([id, places]) => !requestedIds.has(id) || !Array.isArray(places) || !places.length || places.some(place => !placesWithin.includes(place)))) throw new Error('Invalid place.');
+      const outdated = places => c => { const read = readClass(c); return (places.includes(read.within) && belongsTo(trigger,read.name)) || (replaces.includes(c) && Boolean(replaced.add(c))); };
       if (stagger && (trigger!=='reveal' || removing)) throw new Error('Stagger requires a reveal preset.');
       if (staggerGroup && (trigger!=='reveal' || (!removing && !stagger) || typeof staggerGroup.id !== 'string' || !validId.test(staggerGroup.id) || typeof staggerGroup.reverse !== 'boolean')) throw new Error('Invalid stagger group.');
       const bindings = new Map(Object.entries(componentHosts));
@@ -112,10 +113,11 @@ export function createSourceEditor({ root, sources = ['src'] }) {
         const match = getTarget(id);
         if (match.component && !byId.get(bindings.get(id))?.host?.forwardsClass) throw new Error('このコンポーネントで className の受け渡しを確認できません。');
         if (match.host && !confirmedShared.includes(id)) throw new Error('共通コンポーネントの全使用箇所への適用を確認してください。');
-        const additions = removing ? [] : [motionClass(presetId)];
+        const places = Object.hasOwn(within,id) ? within[id] : [''];
+        const additions = removing ? [] : places.map(place=>withinClass(place,motionClass(presetId)));
         if (stagger && !staggerGroup) additions.push(`anim-delay-${Math.min(i,7)}`);
         if (!removing && side) additions.push(`anim-from-${side}`);
-        addEdits(match,additions,outdated);
+        addEdits(match,additions,outdated(places));
       });
       const kept = replaces.filter(name => !replaced.has(name));
       if (kept.length) throw new Error(`${kept.join('、')}は、共通部品の中など別の場所に書かれているので消せませんでした。`);

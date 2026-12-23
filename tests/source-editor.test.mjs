@@ -236,3 +236,36 @@ test('replacing takes off only the classes that were named, and undo brings them
   assert.equal((await edit({action:'remove',ids:['a'],trigger:'hover',replaces:['px-4']})).ok,false);
   assert.equal(await read(),original);
 });
+
+test('a part of a shared component is written where the component is used',async t=>{
+  const original='export default function Page() { return <><Toggle>Free</Toggle><Toggle className="wide *:first:anim-hover-tilt">News</Toggle><Tabs /></>; }';
+  const parts=`export const Toggle = ({ className, children }) => <button role="switch" aria-checked="false" className={cn('base', className)}><span className="track"><span /></span>{children}</button>;
+export const Tabs = ({ className }) => <div role="radiogroup" className={cn('row', className)}>{names.map(name => <button key={name} role="radio">{name}</button>)}</div>;
+export const Closed = () => <div role="group"><button>Fixed</button></div>;`;
+  const {root,file,edit,read}=await fixture(t,original);
+  const partsFile=path.join(root,'src','parts.tsx');
+  await writeFile(partsFile,parts);
+  const calls=enumerateTargets(root,file,original), inner=enumerateTargets(root,partsFile,parts);
+  const [toggle,track,row,item,,fixed]=inner;
+  assert.deepEqual([track.inside,item.inside,fixed.inside,toggle.inside],['one','each',undefined,undefined]);
+  const marked=instrumentSource(root,partsFile,parts);
+  assert.match(marked,/<span [^>]*data-koodori-control-part="" data-koodori-inside="one"/);
+  assert.match(marked,/<button [^>]*data-koodori-inside="each"/);
+
+  const [free,news,tabs]=calls;
+  const send=(call,host,request)=>edit({ids:[call.id],componentHosts:{[call.id]:host.id},...request});
+  const one=await send(free,toggle,{presetId:'hover-grow',within:{[free.id]:['first']}});
+  assert.equal(one.ok,true,one.message);
+  assert.match(await read(),/<Toggle className="\*:first:anim-hover-grow">Free/);
+  assert.equal(await readFile(partsFile,'utf8'),parts);
+  assert.equal((await send(news,toggle,{presetId:'hover-lift',within:{[news.id]:['first']}})).ok,true);
+  assert.match(await read(),/className="wide \*:first:anim-hover-lift">News/);
+  // A motion of the whole and a motion of its part are two things.
+  assert.equal((await send(news,toggle,{presetId:'hover-tilt'})).ok,true);
+  assert.match(await read(),/className="wide \*:first:anim-hover-lift anim-hover-tilt">News/);
+  assert.equal((await send(news,toggle,{action:'remove',trigger:'hover',within:{[news.id]:['','first']}})).ok,true);
+  assert.match(await read(),/className="wide">News/);
+  assert.equal((await send(tabs,row,{presetId:'press-squish',within:{[tabs.id]:['each']}})).ok,true);
+  assert.match(await read(),/<Tabs className="\*:anim-press-squish" \/>/);
+  for (const within of [{[tabs.id]:['nth(2)']},{[tabs.id]:[]},{other:['first']},{[tabs.id]:'first'}]) assert.equal((await send(tabs,row,{presetId:'hover-lift',within})).ok,false);
+});

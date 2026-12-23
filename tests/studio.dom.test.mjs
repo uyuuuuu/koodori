@@ -344,3 +344,53 @@ test('taking a trial off keeps what the page added meanwhile, and a late page is
   await wait(400);
   assert.match(page.$('.koodori-status').textContent, /ソースには書き込みました/);
 });
+
+const toggle = (name, use, x = 0, cls = '') => `<button role="switch" aria-checked="false" data-motion-id="${use}" data-koodori-component-host="host" data-koodori-forwards-class class="${cls}" data-x="${x}" style="display:block"><span data-motion-id="part" data-koodori-control-part data-koodori-inside="one" data-x="${x}" style="display:block"></span>${name}</button>`;
+
+test('a hover on a switch stays with the one that was chosen', async t => {
+  const page = install(t, `<div data-motion-id="bar">${toggle('無料のみ', 'free')}</div><section data-motion-id="notices">${toggle('空き', 'news', 300)}${toggle('新着', 'news', 600)}</section>`);
+  const [free, first] = page.$$('button[role=switch]');
+  page.$('.koodori-dock').click(); page.pick(free);
+  page.$('.koodori-tab[data-trigger=hover]').click();
+  page.option('hover-grow').click();
+  assert.equal(page.$('.koodori-apply').textContent, '適用');
+  assert.equal(page.$('.koodori-code code').textContent, '*:first:anim-hover-grow');
+  assert.ok(free.firstElementChild.classList.contains('anim-hover-grow'));
+  assert.equal(first.firstElementChild.className, '');
+  page.answer(() => free.classList.add('*:first:anim-hover-grow'));
+  page.$('.koodori-apply').click();
+  await wait(150);
+  assert.deepEqual([page.sent[0].ids, page.sent[0].within, page.sent[0].componentHosts], [['free'], { free: ['first'] }, { free: 'host' }]);
+  assert.equal(page.$('.koodori-status').textContent, '');
+  assert.ok(page.option('hover-grow').querySelector('.koodori-applied'));
+
+  // Trying another one leaves the written one out, and puts it back.
+  page.option('hover-lift').click();
+  assert.equal(free.classList.contains('*:first:anim-hover-grow'), false);
+  page.option('none').click();
+  assert.equal(page.$('.koodori-apply').textContent, '外す');
+  assert.equal(free.firstElementChild.className, '');
+  page.answer(() => free.classList.remove('*:first:anim-hover-grow'));
+  page.$('.koodori-apply').click();
+  await wait(150);
+  assert.deepEqual([page.sent[1].action, page.sent[1].ids, page.sent[1].within], ['remove', ['free'], { free: ['first'] }]);
+  assert.equal(page.$('.koodori-status').textContent, '');
+});
+
+test('switches from one piece of JSX still move together', t => {
+  const page = install(t, `${toggle('無料のみ', 'free')}<section data-motion-id="notices">${toggle('空き', 'news', 300)}${toggle('新着', 'news', 600)}</section>`);
+  page.$('.koodori-dock').click(); page.pick(page.$$('button[role=switch]')[1]);
+  page.$('.koodori-tab[data-trigger=hover]').click(); page.option('hover-grow').click();
+  assert.equal(page.$('.koodori-apply').textContent, '2件に適用');
+  page.$('.koodori-apply').dispatchEvent(new page.window.Event('pointerenter'));
+  assert.equal(page.$$('.koodori-outline').length, 2);
+});
+
+test('what cannot be written where it is used says where else it goes', t => {
+  const tip = (use, extra = '') => `<div data-motion-id="${use}" ${extra}><button data-motion-id="same" data-koodori-component-host="same" class="anim-reveal-fade" style="display:block">閉じる</button></div>`;
+  const page = install(t, `${tip('a')}${tip('b')}${tip('c', 'hidden')}`);
+  page.$('.koodori-dock').click(); page.pick(page.$('button[data-motion-id=same]'));
+  page.$('.koodori-tab[data-trigger=reveal]').click(); page.option('none').click();
+  assert.equal(page.$('.koodori-apply').textContent, '3件から外す');
+  assert.match(page.$('.koodori-note').textContent, /^共通部品の中に書いてあるので、ほかの場所の2件からも外れます（1件は今は見えていません）/);
+});

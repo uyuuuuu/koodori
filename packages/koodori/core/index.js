@@ -101,8 +101,12 @@ export function setupMotion(root = document) {
   // The whole page is read once. After that, only what has changed.
   for (const el of root.querySelectorAll(OURS)) check(el);
 
+  /** What a motion is on. `*:`, `*:first:` and `*:last:` give it to the children, so a click there means the child. */
+  const on = name => `[class*="${name}"],[class*="*:${name}"]>*,[class*="first:${name}"]>:first-child,[class*="last:${name}"]>:last-child`;
+  const TOGGLED = on('anim-toggle-'), POPS = on('anim-press-pop'), RIPPLES = on('anim-press-ripple'), FOLLOWS = `${on('anim-hover-follow')},${on('anim-hover-magnet')}`;
+
   // The moment a state or a number changes
-  const toggled = el => { if (has(el, 'anim-toggle-') && isOn(el)) play(el, 'on', time(el, 480)); };
+  const toggled = el => { if (el.matches(TOGGLED) && isOn(el)) play(el, 'on', time(el, 480)); };
   const mutations = new MutationObserver(records => {
     const states = new Set(), texts = new Set(), first = new Map(), added = new Set();
     const changed = new Set(), joined = new Set();
@@ -144,18 +148,18 @@ export function setupMotion(root = document) {
 
   document.addEventListener('change', event => {
     if (!(event.target instanceof HTMLInputElement) || inStudio(event.target)) return;
-    const owner = event.target.closest('[class*="anim-toggle-"]');
+    const owner = event.target.closest(TOGGLED);
     if (owner) toggled(owner);
     selections.changed(event.target);
   }, options);
   document.addEventListener('click', event => {
-    const el = event.target instanceof Element && event.target.closest('[class*="anim-press-pop"]');
+    const el = event.target instanceof Element && event.target.closest(POPS);
     if (el && !inStudio(el)) play(el, 'press', time(el, 240));
     // A click from the keyboard has no pointer before it.
     if (event.detail === 0) ripple(event);
   }, options);
   const ripple = event => {
-    const el = event.target instanceof Element && event.target.closest('[class*="anim-press-ripple"]');
+    const el = event.target instanceof Element && event.target.closest(RIPPLES);
     if (!el || inStudio(el) || el.matches(':disabled')) return;
     measure(el);
     const box = el.getBoundingClientRect(), pointed = event.type === 'pointerdown';
@@ -169,7 +173,7 @@ export function setupMotion(root = document) {
   let followed = null, frame = 0;
   const rest = () => { cancelAnimationFrame(frame); followed?.style.removeProperty('--anim-px'); followed?.style.removeProperty('--anim-py'); followed = null; };
   document.addEventListener('pointermove', event => {
-    const el = event.pointerType === 'mouse' && event.target instanceof Element ? event.target.closest('[class*="anim-hover-follow"],[class*="anim-hover-magnet"]') : null;
+    const el = event.pointerType === 'mouse' && event.target instanceof Element ? event.target.closest(FOLLOWS) : null;
     if (el !== followed) rest();
     if (!el || inStudio(el)) return;
     if (el !== followed) measure(el);

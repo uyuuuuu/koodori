@@ -1,4 +1,4 @@
-import { choiceItems, chosenItem, hasSelectedLook, isBare, needsScript, presets } from '../core/index.js';
+import { belongsTo, choiceItems, chosenItem, hasSelectedLook, isBare, needsScript, presets } from '../core/index.js';
 
 const TYPES = new Set(presets.flatMap(preset => preset.targets));
 const TOGGLE = '[role=switch],[role=checkbox],[role=radio],[aria-pressed],input[type=checkbox],input[type=radio],[data-state=checked],[data-state=unchecked],[data-state=on],[data-state=off]';
@@ -204,6 +204,25 @@ export function sourceOf(el) {
   if (!host) return { id: marker };
   if (marker && marker !== host && el.hasAttribute('data-koodori-forwards-class')) return { id: marker, host };
   return { id: host, shared: true };
+}
+/** Where the class of a motion goes, and which children of that element it is for. A part of a shared component is written
+ *  where the component is used, so the other uses keep their look. */
+export function placeOf(el, trigger, preset) {
+  const itself = { el, within: '' }, inside = el.getAttribute('data-koodori-inside'), box = el.parentElement;
+  if (!inside || !['hover', 'press', 'toggle'].includes(trigger) || preset?.group) return itself;
+  // Once it is written in the component, it has to be changed there.
+  if (!sourceOf(box).host || [...el.classList].some(name => belongsTo(trigger, name))) return itself;
+  const within = inside === 'each' ? 'each' : el === box.firstElementChild ? 'first' : el === box.lastElementChild ? 'last' : null;
+  return within ? { el: box, within } : itself;
+}
+/** The elements that a class at this place moves. */
+export const movedBy = ({ el, within }) => within === 'each' ? [...el.children] : [within === 'first' ? el.firstElementChild : within === 'last' ? el.lastElementChild : el];
+
+/** Two uses of a component stand inside different elements. The items of a list stand inside the same ones. */
+export function surroundings(el) {
+  const ids = [];
+  for (let up = el.parentElement; up; up = up.parentElement) if (up.hasAttribute('data-motion-id')) ids.push(up.getAttribute('data-motion-id'));
+  return ids.join();
 }
 export function renderedSources() {
   const groups = new Map();

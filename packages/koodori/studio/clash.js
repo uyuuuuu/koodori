@@ -40,7 +40,7 @@ export function rulesOf(sheets = document.styleSheets) {
   for (const sheet of sheets) {
     try { walk(sheet.cssRules, [], ''); } catch { /* A sheet from another site cannot be read. */ }
   }
-  return found.filter(({ selector }) => !/\.anim-|\.koodori-|data-koodori-studio/.test(selector));
+  return found.filter(({ selector }) => !/(?:\.|\\:)anim-|\.koodori-|data-koodori-studio/.test(selector));
 }
 
 /** What lies over this element so that the pointer never reaches it, such as a link stretched over a whole card. */

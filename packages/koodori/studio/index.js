@@ -1,7 +1,8 @@
 import { belongsTo, getPreset, isMotionClass, motionClass, needsScript, presets, triggers } from '../core/index.js';
+import { readClass, withinClass } from '../core/presets.js';
 import { clashOf, coverOf, rulesOf, spills } from './clash.js';
 import { capture, classesFor, lengthOf, miniature, performLive, reducedMotion } from './preview.js';
-import { blockAround, covers, destination, fits, hasLook, inStudio, isRendered, kind, labelOf, peersOf, pick, renderedSources, rowOf, SELECTABLE, selectionUnit, sideOf, sourceOf, targetFor } from './targets.js';
+import { blockAround, covers, destination, fits, hasLook, inStudio, isRendered, kind, labelOf, movedBy, peersOf, pick, placeOf, renderedSources, rowOf, SELECTABLE, selectionUnit, sideOf, sourceOf, surroundings, targetFor } from './targets.js';
 
 const ORDER = ['value', 'select', 'toggle', 'open', 'expand', 'notify', 'hover', 'press', 'add', 'reveal', 'scroll'];
 const ICONS = {
@@ -52,7 +53,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
 
   /* ---- state ---- */
   let selection = [], origin = [], positions = new Map(), deepest = null;
-  let trigger = null, current = null, staged = null, reverse = false;
+  let trigger = null, current = null, staged = null, reverse = false, reach = [];
   let armed = false, drag = null, frame = 0;
   let stopLive = null, takeOff = null, undoToken = null, busy = false;
   let looks = new Map(), clashes = new Map(), filling = 0;
@@ -96,6 +97,9 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   body.append(gallery, commit);
   status.setAttribute('role', 'status');
   tray.append(head, tabs, body, status);
+  // Shows where it goes before it is written.
+  for (const type of ['pointerenter', 'focus']) applyButton.addEventListener(type, () => { if (reach.length > 1) draw(reach.filter(isRendered).map(el => el.getBoundingClientRect())); });
+  for (const type of ['pointerleave', 'blur']) applyButton.addEventListener(type, () => { if (reach.length > 1) draw(); });
   host.append(shield, outlines, marquee, dock, tray);
 
   /* ---- staying above the page ---- */
@@ -271,8 +275,8 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   /** The preset every target has for this trigger, 'mixed' if they differ, or null. */
   function applied(name) {
     const values = new Set(selection.map(el => {
-      const owners = [destination(el, name), el, frameOf(el, name), groupOf(el, name)].filter(Boolean);
-      return presets.find(preset => preset.trigger === name && owners.some(owner => owner.classList.contains(motionClass(preset.id))))?.id ?? null;
+      const owners = [destination(el, name), el, frameOf(el, name), groupOf(el, name)].filter(Boolean), { el: box, within } = placeOf(destination(el, name) ?? el, name);
+      return presets.find(preset => preset.trigger === name && (owners.some(owner => owner.classList.contains(motionClass(preset.id))) || box.classList.contains(withinClass(within, motionClass(preset.id)))))?.id ?? null;
     }));
     return values.size > 1 ? 'mixed' : [...values][0] ?? null;
   }
@@ -397,14 +401,17 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     if (reducedMotion()) return new Map();
     stop();
     const rules = rulesOf(), found = new Map(), covered = new Map();
+    // What is written now would be replaced, so it is not in the way.
+    const putBack = dress(moving(trigger).filter(el => placeOf(el, trigger).within), null);
     const cover = el => { if (!covered.has(el)) covered.set(el, coverOf(el)); return covered.get(el); };
     for (const preset of options) for (const el of targetsOf(preset).slice(0, 4)) {
       const over = ['hover', 'press'].includes(preset.trigger) && !preset.group ? cover(el) : null;
       if (over) { found.set(preset.id, { level: 'covered', names: [over.localName], removable: false }); break; }
       const clash = clashOf(el, preset, rules);
-      if (clash) { found.set(preset.id, { ...clash, removable: clash.names.length > 0 && clash.names.every(name => name.includes(':') && el.classList.contains(name)) }); break; }
+      if (clash) { found.set(preset.id, { ...clash, removable: !placeOf(el, trigger, preset).within && clash.names.length > 0 && clash.names.every(name => name.includes(':') && el.classList.contains(name)) }); break; }
       if (spills(el, preset)) { found.set(preset.id, { level: 'spills', names: [], removable: false }); break; }
     }
+    putBack();
     return found;
   }
   function messageOf(preset, { level, names }) {
@@ -428,13 +435,15 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
       option.tabIndex = option === (chosen ?? gallery.firstElementChild) ? 0 : -1;
     }
     const preset = getPreset(id);
-    code.textContent = preset ? classesFor(preset, { side: preset.side ? sideWhenOpen(targetsOf(preset)[0]) : undefined }).join(' ') : '';
+    code.textContent = preset ? classesFor(preset, { side: preset.side ? sideWhenOpen(targetsOf(preset)[0]) : undefined }).map(name => withinClass(placeOf(targetsOf(preset)[0], trigger, preset).within, name)).join(' ') : '';
     codeRow.hidden = !preset;
-    const clash = preset && id !== now ? clashes.get(id) : null, about = clash ? null : around();
+    // Read before the trial is put on again, because a trial adds the same classes.
+    reach = affected(preset);
+    const clash = preset && id !== now ? clashes.get(id) : null, about = clash ? null : (id !== now && elsewhere(preset)) || around();
     note.hidden = !clash && !about;
     if (about) { noteText.textContent = about; note.dataset.level = 'info'; swapButton.hidden = true; }
     if (clash) { noteText.textContent = messageOf(preset, clash); note.dataset.level = clash.level; swapButton.hidden = !clash.removable; swapButton.disabled = busy; }
-    const count = affected(preset).length;
+    const count = reach.length;
     setLabel(applyButton, `${count > 1 ? `${count}件` : ''}${count > 1 ? (id === 'none' ? 'から外す' : 'に適用') : id === 'none' && now !== 'none' ? '外す' : '適用'}`);
     applyButton.disabled = busy || !id || id === now;
     wear(); draw();
@@ -450,8 +459,14 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   /** Every element on the page that this edit will change, because one piece of JSX can be drawn many times. */
   function affected(preset) {
     const groups = renderedSources();
-    const targets = preset ? targetsOf(preset) : owners(trigger);
-    return [...new Set(targets.flatMap(el => groups.get(sourceOf(el).id) ?? [el]))];
+    return [...new Set(placesFor(preset).flatMap(({ el, within }) => (groups.get(sourceOf(el).id) ?? [el]).flatMap(box => movedBy({ el: box, within }))))];
+  }
+  /** A component that takes no className is changed in its own file, which reaches places the user did not choose. */
+  function elsewhere(preset) {
+    const chosen = new Set((preset ? targetsOf(preset) : moving(trigger)).map(surroundings));
+    const others = reach.filter(el => !chosen.has(surroundings(el))), unseen = others.filter(el => !isRendered(el)).length;
+    if (!others.length) return null;
+    return `${preset ? '共通部品の中に書くので、' : '共通部品の中に書いてあるので、'}ほかの場所の${others.length}件${preset ? 'にも付きます' : 'からも外れます'}${unseen ? `（${unseen === others.length ? '' : `${unseen}件は`}今は見えていません）` : ''}`;
   }
   const farApart = elements => { const boxes = elements.map(el => el.getBoundingClientRect()); return Math.max(...boxes.map(b => b.top)) - Math.min(...boxes.map(b => b.top)) > innerHeight * .8; };
   /** How late each element starts, exactly as it will be written. Undefined where no order can be given. */
@@ -471,6 +486,15 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     if (!parentId || groups.get(parentId)?.length !== 1 || siblings.length !== groups.get(id)?.length) return null;
     return siblings.every(el => sourceOf(el).id === id) ? { parent, parentId, siblings } : null;
   }
+  /** Where the class is written, for a motion or for taking the motion of this trigger off. */
+  const placesFor = preset => {
+    const written = preset ? targetsOf(preset).map(el => placeOf(el, trigger, preset))
+      : [...owners(trigger).map(el => ({ el, within: '' })), ...moving(trigger).map(el => placeOf(el, trigger)).filter(({ el, within }) => within && [...el.classList].some(name => isWritten(name, within)))];
+    return written.filter((place, i) => written.findIndex(({ el, within }) => el === place.el && within === place.within) === i);
+  };
+  const isWritten = (value, place) => { const { within, name } = readClass(value); return within === place && belongsTo(trigger, name); };
+  /** What the motions of this trigger move. */
+  const moving = name => [...new Set([...owners(name), ...selection.map(el => destination(el, name) ?? el)])];
   const owners = name => [...new Set(selection.flatMap(el => [destination(el, name), el, frameOf(el, name), groupOf(el, name)]).filter(el => el && [...el.classList].some(cls => cls.startsWith(`anim-${name}-`))))];
 
   /* ---- trying a motion on the page ---- */
@@ -480,21 +504,25 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   function dress(elements, preset) {
     const delays = preset && delaysOf(elements, preset);
     const names = elements.map((el, i) => preset ? classesFor(preset, { delay: delays?.[i], side: preset.side ? sideWhenOpen(el) : undefined }) : []);
-    const changes = elements.map((el, i) => {
+    const boxes = elements.map(el => placeOf(el, trigger)).filter(({ within }) => within);
+    const changes = [
       // Motions of the other triggers stay, so the real combination is shown.
-      const off = [...el.classList].filter(name => isMotionClass(name) && (belongsTo(trigger, name) || (preset && /^anim-(delay|from)-/.test(name))));
+      ...elements.map((el, i) => ({ el, names: names[i], leaves: name => belongsTo(trigger, name) || (preset && /^anim-(delay|from)-/.test(name)) })),
+      ...boxes.map(({ el, within }) => ({ el, names: [], leaves: name => isWritten(name, within) })),
+    ].map(({ el, names, leaves }) => {
+      const off = [...el.classList].filter(name => isMotionClass(name) && leaves(name));
       el.classList.remove(...off);
-      const on = names[i].filter(name => !el.classList.contains(name));
+      const on = names.filter(name => !el.classList.contains(name));
       el.classList.add(...on);
-      return { off, on };
+      return { el, off, on };
     });
     // Only our own changes are taken back. The page may have changed its classes meanwhile.
-    return () => elements.forEach((el, i) => { el.classList.remove(...changes[i].on); el.classList.add(...changes[i].off); });
+    return () => { for (const { el, off, on } of changes) { el.classList.remove(...on); el.classList.add(...off); } };
   }
   /** What is chosen stays on until it is applied or dropped, so it can be tried with the user's own pointer. */
   function wear() {
     if (busy || armed || takeOff || tray.hidden || !staged || staged === (current ?? 'none')) return;
-    const preset = getPreset(staged), elements = preset ? targetsOf(preset) : owners(trigger);
+    const preset = getPreset(staged), elements = preset ? targetsOf(preset) : moving(trigger);
     if (elements.length) takeOff = dress(elements, preset);
   }
   function preview(preset) {
@@ -518,7 +546,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   }
   function setBusy(value) { busy = value; undoButton.disabled = busy || !undoToken; if (busy) { applyButton.disabled = true; swapButton.disabled = true; } }
   function buildRequest(preset) {
-    const elements = preset ? targetsOf(preset) : owners(trigger);
+    const places = placesFor(preset), elements = places.map(({ el }) => el);
     const sources = elements.map(sourceOf);
     if (!sources.length || sources.some(({ id }) => !id)) throw new Error('この要素はソースのどこにあるか分かりません');
     const ids = [...new Set(sources.map(({ id }) => id))];
@@ -541,6 +569,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     if (shared.length) payload.confirmedShared = shared;
     const hosts = Object.fromEntries(sources.filter(source => source.host).map(({ id, host: value }) => [id, value]));
     if (Object.keys(hosts).length) payload.componentHosts = hosts;
+    if (places.some(({ within }) => within)) payload.within = Object.fromEntries(ids.map(id => [id, [...new Set(places.filter((_, i) => sources[i].id === id).map(({ within }) => within))]]));
     return { payload, ids };
   }
   /** Waits for Fast Refresh to bring the edit to the page. The source is already saved, so a late page is not a failure. */
@@ -563,7 +592,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
       const result = await request(payload);
       if (!result.ok) throw new Error(result.message);
       undoToken = result.token;
-      await refreshed(() => ids.every(id => renderedSources().get(id)?.every(el => preset ? el.classList.contains(motionClass(preset.id)) : ![...el.classList].some(cls => cls.startsWith(`anim-${name}-`)))));
+      await refreshed(() => ids.every(id => renderedSources().get(id)?.every(el => (payload.within?.[id] ?? ['']).every(within => preset ? el.classList.contains(withinClass(within, motionClass(preset.id))) : ![...el.classList].map(readClass).some(cls => cls.within === within && cls.name.startsWith(`anim-${name}-`))))));
       staged = null;
     } catch (error) { status.textContent = error.message; }
     finally { finish(); }

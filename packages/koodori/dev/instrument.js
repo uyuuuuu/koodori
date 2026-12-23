@@ -154,7 +154,22 @@ export function enumerateTargets(root, file, text) {
     target.mapParent = parent.id;
     parent.mapTag = target.node.tagName.getText(source);
   }
+  for (const target of targets) if (!target.component && !target.host?.root) target.inside = insideOf(target, byNode);
   return targets;
+}
+/** An element that a component draws right inside its own box. Whoever uses the component can reach it with `*:`. */
+function insideOf(target, byNode) {
+  let parent = target.node.parent;
+  if (ts.isJsxElement(parent)) parent = parent.parent;
+  let called = false;
+  for (; parent && !ts.isJsxElement(parent); parent = parent.parent) {
+    if (ts.isJsxAttribute(parent) || ts.isSourceFile(parent)) return;
+    called ||= ts.isCallExpression(parent) || ts.isFunctionLike(parent);
+  }
+  const box = parent && byNode.get(parent.openingElement);
+  if (!box?.host?.root || !box.host.forwardsClass) return;
+  if (!called) return 'one';
+  return target.mapParent === box.id ? 'each' : undefined;
 }
 export function instrumentSource(root,file,text) {
   const targets=enumerateTargets(root,file,text);
@@ -171,7 +186,7 @@ export function instrumentSource(root,file,text) {
       }
       marker=` data-motion-id={${id} ?? "${t.id}"}`;
     }
-    const metadata = `${t.group ? ' data-koodori-stagger-parent=""' : ''}${t.part ? ' data-koodori-control-part=""' : ''}${t.host ? ` data-koodori-component-host={${JSON.stringify(t.id)}}${t.host.forwardsClass ? ' data-koodori-forwards-class=""' : ''}` : ''}`;
+    const metadata = `${t.group ? ' data-koodori-stagger-parent=""' : ''}${t.part ? ' data-koodori-control-part=""' : ''}${t.inside ? ` data-koodori-inside="${t.inside}"` : ''}${t.host ? ` data-koodori-component-host={${JSON.stringify(t.id)}}${t.host.forwardsClass ? ' data-koodori-forwards-class=""' : ''}` : ''}`;
     if (marker || metadata) insertions.push({ at,value:marker+metadata });
   }
   let result=text;
