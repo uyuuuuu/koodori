@@ -61,7 +61,7 @@ export function measure(el) {
  */
 export function setupMotion(root = document) {
   const scope = root === document ? document.documentElement : root;
-  const inStudio = el => el.closest('[data-ma-studio]');
+  const inStudio = el => el.closest('[data-koodori-studio]');
   const listeners = new AbortController();
   const options = { capture: true, signal: listeners.signal };
   const time = (el, fallback) => durationOf(el, fallback) + 60;

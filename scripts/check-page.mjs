@@ -39,12 +39,12 @@ const differ = (a, b, least = 24) => judge.evaluate(async ([least, ...images]) =
 
 /** Small helpers that live in the page. */
 function helpers() {
-  const studio = el => el?.closest?.('[data-ma-studio]');
+  const studio = el => el?.closest?.('[data-koodori-studio]');
   window.T = {
     el: null, stay: false,
     list() {
-      const seen = new Set(), modal = [...document.querySelectorAll('dialog[open]')].at(-1), menu = document.querySelector('[popover]:popover-open:not([data-ma-studio],[role=tooltip])');
-      const all = [...(menu ?? modal ?? document).querySelectorAll('[data-motion-id]:not([data-ma-stagger-parent])'), ...[menu ?? modal].filter(Boolean)];
+      const seen = new Set(), modal = [...document.querySelectorAll('dialog[open]')].at(-1), menu = document.querySelector('[popover]:popover-open:not([data-koodori-studio],[role=tooltip])');
+      const all = [...(menu ?? modal ?? document).querySelectorAll('[data-motion-id]:not([data-koodori-stagger-parent])'), ...[menu ?? modal].filter(Boolean)];
       return all.filter(el => {
         const box = el.getBoundingClientRect(), id = el.dataset.motionId;
         if (studio(el) || box.width < 6 || box.height < 6 || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || seen.has(id)) return false;
@@ -60,27 +60,27 @@ function helpers() {
       for (const [x, y] of [[.5, .5], [.8, .3], [.2, .7], [.1, .15], [.9, .9], [.03, .5], [.5, .06], [.5, .95], [.985, .5]]) {
         const at = [box.left + box.width * x, box.top + box.height * y], top = document.elementsFromPoint(...at).find(node => !studio(node));
         if (!top || !el.contains(top) || (studio(document.elementFromPoint(...at)) && T.solid)) continue;
-        if (strict && top.closest('a[href],button,summary,label,input,select,textarea,[role=tab],[role=menuitemradio],[data-motion-id]:not([data-ma-stagger-parent])') !== el) continue;
+        if (strict && top.closest('a[href],button,summary,label,input,select,textarea,[role=tab],[role=menuitemradio],[data-motion-id]:not([data-koodori-stagger-parent])') !== el) continue;
         return at;
       }
       return null;
     },
     chosen() {
       // The ring may be on the row or the switch that will move, so the name in the tray is read instead.
-      const flat = text => (text ?? '').replace(/\s+/g, ' '), name = flat(document.querySelector('.ma-path strong')?.textContent);
-      return document.querySelector('.ma-crumb[aria-current]')?.textContent === T.el.localName && flat([T.el.ariaLabel, T.el.alt, T.el.innerText, T.el.labels?.[0]?.innerText].join(' ')).includes(name);
+      const flat = text => (text ?? '').replace(/\s+/g, ' '), name = flat(document.querySelector('.koodori-path strong')?.textContent);
+      return document.querySelector('.koodori-crumb[aria-current]')?.textContent === T.el.localName && flat([T.el.ariaLabel, T.el.alt, T.el.innerText, T.el.labels?.[0]?.innerText].join(' ')).includes(name);
     },
-    tabs: () => { const tabs = [...document.querySelectorAll('.ma-tab')].map(tab => tab.dataset.trigger); return tabs.length ? tabs : [document.querySelector('.ma-option[data-option^="open-"]') && 'open'].filter(Boolean); },
-    tab(name) { document.querySelector(`.ma-tab[data-trigger=${name}]`)?.click(); },
-    options: () => [...document.querySelectorAll('.ma-option:not([data-option=none])')].map(option => ({ id: option.dataset.option, warned: Boolean(option.querySelector('.ma-clash')) })),
+    tabs: () => { const tabs = [...document.querySelectorAll('.koodori-tab')].map(tab => tab.dataset.trigger); return tabs.length ? tabs : [document.querySelector('.koodori-option[data-option^="open-"]') && 'open'].filter(Boolean); },
+    tab(name) { document.querySelector(`.koodori-tab[data-trigger=${name}]`)?.click(); },
+    options: () => [...document.querySelectorAll('.koodori-option:not([data-option=none])')].map(option => ({ id: option.dataset.option, warned: Boolean(option.querySelector('.koodori-clash')) })),
     /** Chooses a candidate as a click does. Without `watch`, its own playback is skipped. */
     stage(id, watch = false) {
-      const option = document.querySelector(`.ma-option[data-option="${id}"]`);
+      const option = document.querySelector(`.koodori-option[data-option="${id}"]`);
       option.click();
       if (!watch) option.dispatchEvent(new PointerEvent('pointerleave'));
     },
     /** Where the class went: the element, its row, its frame or its layer. */
-    holder: id => document.querySelector(`.anim-${id}:not([data-ma-studio] *)`),
+    holder: id => document.querySelector(`.anim-${id}:not([data-koodori-studio] *)`),
     clip(id) {
       const holder = T.holder(id) ?? T.el, boxes = [T.el, holder].filter(el => el.checkVisibility()).map(el => el.getBoundingClientRect());
       const left = Math.max(0, Math.min(...boxes.map(b => b.left)) - 24), top = Math.max(0, Math.min(...boxes.map(b => b.top)) - 24);
@@ -107,8 +107,8 @@ function helpers() {
 async function open(scene, page) {
   if (!page) { page = await context.newPage(); await page.addInitScript(helpers); }
   await page.goto(url);
-  await page.waitForSelector('.ma-dock');
-  await page.addStyleTag({ content: '.tip{display:none!important} html[data-shot] [data-ma-studio-root]{opacity:0!important} html[data-shot] [data-ma-studio-root] *{pointer-events:none!important}' });
+  await page.waitForSelector('.koodori-dock');
+  await page.addStyleTag({ content: '.tip{display:none!important} html[data-shot] [data-koodori-studio-root]{opacity:0!important} html[data-shot] [data-koodori-studio-root] *{pointer-events:none!important}' });
   await page.waitForTimeout(700);
   await scenes[scene](page);
   await page.waitForTimeout(500);
@@ -125,7 +125,7 @@ async function choose(page, item) {
     const inner = await page.evaluate(() => [...T.el.querySelectorAll('button,a,label,p,h2')].map(el => T.point(el)).find(Boolean));
     if (!inner) return false;
     await page.keyboard.press('Alt+KeyM'); await page.mouse.click(...inner); await page.waitForTimeout(80);
-    await page.evaluate(() => document.querySelector('.ma-crumb')?.click());
+    await page.evaluate(() => document.querySelector('.koodori-crumb')?.click());
     return page.evaluate(() => T.chosen());
   }
   // Studio looks through a link stretched over a card, so the pointer does not have to reach the element.
@@ -135,7 +135,7 @@ async function choose(page, item) {
     for (let up = 0; up < 6; up++) {
       if (await page.evaluate(() => T.chosen())) return true;
       // A card or a list is reached from something inside it.
-      const more = await page.evaluate(() => { const crumb = [...document.querySelectorAll('.ma-crumb')].at(-1 - [...document.querySelectorAll('.ma-crumb')].reverse().findIndex(item => item.ariaCurrent)).previousElementSibling; crumb?.click(); return Boolean(crumb); }).catch(() => false);
+      const more = await page.evaluate(() => { const crumb = [...document.querySelectorAll('.koodori-crumb')].at(-1 - [...document.querySelectorAll('.koodori-crumb')].reverse().findIndex(item => item.ariaCurrent)).previousElementSibling; crumb?.click(); return Boolean(crumb); }).catch(() => false);
       if (!more) break;
       await page.waitForTimeout(40);
     }
@@ -198,7 +198,7 @@ async function attempt(page, scene, item, trigger, id, rest) {
     const on = await evaluate(() => (T.el.querySelector('input') ?? T.el).matches(':checked,[aria-pressed=true],[aria-checked=true]'));
     const other = await evaluate(() => { const own = T.el.querySelector('input[type=radio]:checked'); const peer = own && [...document.querySelectorAll(`input[type=radio][name="${CSS.escape(own.name)}"]`)].find(input => !input.checked && input.closest('label')); if (peer) return T.point(peer.closest('label'), false); const alike = [...document.querySelectorAll(`[data-motion-id="${T.el.dataset.motionId}"]:is([aria-pressed=false],[aria-checked=false]):not(:disabled)`)][0]; return alike ? T.point(alike, false) : null; });
     // Not with the pointer: a hover colour can hide the change.
-    const press = at => evaluate(([x, y]) => { const el = document.elementsFromPoint(x, y).find(node => !node.closest('[data-ma-studio]')); (el.closest('label,button,[role=switch]') ?? el).click(); }, at);
+    const press = at => evaluate(([x, y]) => { const el = document.elementsFromPoint(x, y).find(node => !node.closest('[data-koodori-studio]')); (el.closest('label,button,[role=switch]') ?? el).click(); }, at);
     if (on) { await press(other ?? point); await page.waitForTimeout(80); await evaluate(() => T.end()); }
     await press(point); await frames(page);
     const shots = await film(page, id, clip);
@@ -222,13 +222,13 @@ async function attempt(page, scene, item, trigger, id, rest) {
     return { count: 1, middle, still: await page.screenshot({ clip: whole }) };
   }
   if (trigger === 'open') {
-    await evaluate(() => { const el = document.querySelector('dialog[open],[popover]:popover-open:not([data-ma-studio],[role=tooltip])'); if (!el) return; if (el.matches('dialog')) el.dispatchEvent(new Event('cancel', { cancelable: true })); else el.hidePopover(); });
+    await evaluate(() => { const el = document.querySelector('dialog[open],[popover]:popover-open:not([data-koodori-studio],[role=tooltip])'); if (!el) return; if (el.matches('dialog')) el.dispatchEvent(new Event('cancel', { cancelable: true })); else el.hidePopover(); });
     await page.waitForTimeout(500);
     if (!await evaluate(name => T.holder(name) && !T.holder(name).matches('[open],:popover-open'), id)) return { fail: '閉じると選んだ候補が外れる' };
     if (item.layer) await scenes[scene](page); else await page.mouse.click(...point);
     await frames(page);
     const shots = await film(page, id, await evaluate(name => T.clip(name), id));
-    if (!item.layer) await evaluate(() => document.querySelector('[popover]:popover-open:not([data-ma-studio])')?.hidePopover());
+    if (!item.layer) await evaluate(() => document.querySelector('[popover]:popover-open:not([data-koodori-studio])')?.hidePopover());
     return { ...shots, still: shots.after };
   }
   if (trigger === 'reveal') {

@@ -158,7 +158,7 @@ test('a forwarded class edits the caller and a shared host requires confirmation
   const [forwarded]=enumerateTargets(root,btnFile,btn);
   const [shared]=enumerateTargets(root,fixedFile,fixed);
   assert.equal(forwarded.host.forwardsClass,true);
-  assert.match(instrumentSource(root,btnFile,btn),/"data-motion-id":__ma_.*<button data-motion-id=\{__ma_/);
+  assert.match(instrumentSource(root,btnFile,btn),/"data-motion-id":__koodori_.*<button data-motion-id=\{__koodori_/);
   const edit=createSourceEditor({root,sources:['src']});
   assert.equal((await edit({ids:[call.id],presetId:'hover-lift'})).ok,false);
   const result=await edit({ids:[call.id],presetId:'hover-lift',componentHosts:{[call.id]:forwarded.id}});

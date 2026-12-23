@@ -55,7 +55,7 @@ export function stopSlider(el) {
 /** The value itself changes at once. Only what is seen starts from the old place. */
 export function trackSliders(listen) {
   const last = new WeakMap(), waiting = new WeakSet();
-  const sliderOf = event => event.target instanceof Element && event.target.matches(SLIDER) && !event.target.closest('[data-ma-studio]') ? event.target : null;
+  const sliderOf = event => event.target instanceof Element && event.target.matches(SLIDER) && !event.target.closest('[data-koodori-studio]') ? event.target : null;
   const remember = event => { const el = sliderOf(event); if (el && !running.has(el)) last.set(el, read(el)); };
   // Both come before the browser changes the value.
   listen('pointerdown', remember);

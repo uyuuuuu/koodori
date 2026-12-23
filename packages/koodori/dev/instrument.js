@@ -141,7 +141,7 @@ export function enumerateTargets(root, file, text) {
         // Text content differentiates sibling buttons with matching tag/attributes.
         const content=ts.isJsxElement(node.parent)?node.parent.children.map(c=>ts.isJsxText(c)?c.getText(source).trim():'').join('|'):'';
         const key=createHash('sha256').update(`${relative}|${ordinal}|${tag}|${signature}|${content}`).digest('hex').slice(0,24);
-        targets.push({source,node,id:`ma-auto:${key}`,automatic:true,component,group,part,host});
+        targets.push({source,node,id:`koodori-auto:${key}`,automatic:true,component,group,part,host});
       }
     }
     ts.forEachChild(node,visit);
@@ -166,12 +166,12 @@ export function instrumentSource(root,file,text) {
     if (props) {
       let id = `${props.getText()}["data-motion-id"]`;
       if (ts.isObjectBindingPattern(props)) {
-        id=`__ma_${t.id.split(':').at(-1)}`;
+        id=`__koodori_${t.id.split(':').at(-1)}`;
         insertions.push({ at:props.getStart()+1, value:`"data-motion-id":${id}, ` });
       }
       marker=` data-motion-id={${id} ?? "${t.id}"}`;
     }
-    const metadata = `${t.group ? ' data-ma-stagger-parent=""' : ''}${t.part ? ' data-ma-control-part=""' : ''}${t.host ? ` data-ma-component-host={${JSON.stringify(t.id)}}${t.host.forwardsClass ? ' data-ma-forwards-class=""' : ''}` : ''}`;
+    const metadata = `${t.group ? ' data-koodori-stagger-parent=""' : ''}${t.part ? ' data-koodori-control-part=""' : ''}${t.host ? ` data-koodori-component-host={${JSON.stringify(t.id)}}${t.host.forwardsClass ? ' data-koodori-forwards-class=""' : ''}` : ''}`;
     if (marker || metadata) insertions.push({ at,value:marker+metadata });
   }
   let result=text;

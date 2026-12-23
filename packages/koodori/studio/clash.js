@@ -3,7 +3,7 @@ import { scrollerOf } from './targets.js';
 
 /** The page's own state selectors. An attribute has the same weight, so the cascade gives the same winner. */
 const STATE = { hover: ':hover', press: ':active' };
-const MARK = '[data-ma-state]';
+const MARK = '[data-koodori-state]';
 const PART = 'svg,[data-anim-part]';
 
 /** What each motion changes, and whether on the element or on a part of it. */
@@ -40,7 +40,7 @@ export function rulesOf(sheets = document.styleSheets) {
   for (const sheet of sheets) {
     try { walk(sheet.cssRules, [], ''); } catch { /* A sheet from another site cannot be read. */ }
   }
-  return found.filter(({ selector }) => !/\.anim-|\.ma-|data-ma-studio/.test(selector));
+  return found.filter(({ selector }) => !/\.anim-|\.koodori-|data-koodori-studio/.test(selector));
 }
 
 /** What lies over this element so that the pointer never reaches it, such as a link stretched over a whole card. */
@@ -50,7 +50,7 @@ export function coverOf(el) {
   for (const [x, y] of [[.5, .5], [.2, .3], [.8, .7]]) {
     const at = { x: box.left + box.width * x, y: box.top + box.height * y };
     if (at.x < 0 || at.y < 0 || at.x >= innerWidth || at.y >= innerHeight) continue;
-    const top = document.elementsFromPoint(at.x, at.y).find(node => !node.closest('[data-ma-studio]'));
+    const top = document.elementsFromPoint(at.x, at.y).find(node => !node.closest('[data-koodori-studio]'));
     // Something the element is inside of is not over it, unless the element lets the pointer through.
     if (!top || el.contains(top)) return null;
     over.push(top);
@@ -107,7 +107,7 @@ export function clashOf(el, preset, rules) {
   try {
     // Other motions of ours of the same trigger would be replaced, so they are not in the way.
     el.classList.remove(...[...el.classList].filter(name => name.startsWith(`anim-${preset.trigger}-`)));
-    for (const mark of around) mark.setAttribute('data-ma-state', '');
+    for (const mark of around) mark.setAttribute('data-koodori-state', '');
     const rivals = rules.filter(({ selector, style }) => (declares(style, property) || (LINES.includes(preset.id) && declares(style, 'text-decoration-line'))) && (matches(node, stated(selector))));
     if (state) for (const { chain } of rivals) for (const rule of chain) if (rule.selectorText.includes(state)) { written.push([rule, rule.selectorText]); rule.selectorText = stated(rule.selectorText); }
     node.style.transition = property === 'transition-duration' ? '' : 'none';
@@ -125,7 +125,7 @@ export function clashOf(el, preset, rules) {
     return stops ? { level: 'replaces', names } : null;
   } finally {
     for (const [rule, selector] of written) rule.selectorText = selector;
-    for (const mark of around) mark.removeAttribute('data-ma-state');
+    for (const mark of around) mark.removeAttribute('data-koodori-state');
     el.removeAttribute('data-anim-preview');
     if (before.name === null) el.removeAttribute('class'); else el.setAttribute('class', before.name);
     if (before.style === null) node.removeAttribute('style'); else node.setAttribute('style', before.style);

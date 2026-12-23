@@ -143,8 +143,8 @@ function patternOf(look) {
   const nodes = [copy, ...copy.querySelectorAll('*')];
   paint(nodes, look.styles);
   for (const node of nodes) {
-    if (node.matches('script,iframe,object,embed,style,link,[data-ma-studio]')) { node.remove(); continue; }
-    for (const { name } of [...node.attributes]) if (/^(id|href|name|for|popover|popovertarget|commandfor|autofocus|tabindex|aria-controls|data-motion-id|data-ma-.*|on.*)$/.test(name) || RUNTIME.includes(name)) node.removeAttribute(name);
+    if (node.matches('script,iframe,object,embed,style,link,[data-koodori-studio]')) { node.remove(); continue; }
+    for (const { name } of [...node.attributes]) if (/^(id|href|name|for|popover|popovertarget|commandfor|autofocus|tabindex|aria-controls|data-motion-id|data-koodori-.*|on.*)$/.test(name) || RUNTIME.includes(name)) node.removeAttribute(name);
     node.classList.remove(...[...node.classList].filter(isMotionClass));
     if (node instanceof HTMLButtonElement) node.type = 'button';
   }
@@ -203,13 +203,13 @@ export function miniature(looks, preset, { delays, side, lead, width, height }) 
 /** Puts the copies in a frame that is scaled as a whole. */
 function assemble(looks, preset, { delays, side, lead, boxes, w, h, scale, shift = 0 }) {
   const frame = document.createElement('span');
-  frame.className = 'ma-preview-frame';
+  frame.className = 'koodori-preview-frame';
   Object.assign(frame.style, { width: `${w}px`, height: `${h}px`, transform: `scale(${scale})`, margin: `${h * (scale - 1) / 2}px ${w * (scale - 1) / 2}px` });
   if (shift) frame.style.translate = `${shift}px`;
   const builds = looks.map((look, i) => {
     const made = build(look);
-    made.copy.dataset.maLeft = `${boxes[i].left}px`;
-    made.copy.dataset.maTop = `${boxes[i].top}px`;
+    made.copy.dataset.koodoriLeft = `${boxes[i].left}px`;
+    made.copy.dataset.koodoriTop = `${boxes[i].top}px`;
     place(made);
     for (const [name, distance] of Object.entries(DISTANCES)) made.copy.style.setProperty(`--anim-${name}`, `${distance / scale}px`);
     if (preset.draws) for (const name of ['image', 'size', 'position', 'position-x', 'position-y', 'repeat', 'origin', 'clip']) made.copy.style.removeProperty(`background-${name}`);
@@ -308,5 +308,5 @@ function toggle(elements, preset, builds, stops, duration) {
 }
 /** Repainting a copy also copies its page position, so it is put back in the frame. */
 function place({ copy, look }) {
-  Object.assign(copy.style, { position: 'absolute', margin: '0', right: 'auto', bottom: 'auto', left: copy.dataset.maLeft, top: copy.dataset.maTop, width: `${look.rect.width}px`, height: `${look.rect.height}px`, opacity: '1', pointerEvents: 'none' });
+  Object.assign(copy.style, { position: 'absolute', margin: '0', right: 'auto', bottom: 'auto', left: copy.dataset.koodoriLeft, top: copy.dataset.koodoriTop, width: `${look.rect.width}px`, height: `${look.rect.height}px`, opacity: '1', pointerEvents: 'none' });
 }

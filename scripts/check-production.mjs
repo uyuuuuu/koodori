@@ -2,7 +2,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 
 const build = new URL('../demo/.next/', import.meta.url);
-const ours = ['ma-tray', 'mountStudio', '__koodori', 'ma-auto:', 'M PLUS Rounded'];
+const ours = ['koodori-tray', 'mountStudio', '__koodori', 'koodori-auto:', 'M PLUS Rounded'];
 const found = [];
 for (const folder of ['static', 'server/app']) {
   for (const entry of await readdir(new URL(`${folder}/`, build), { recursive: true, withFileTypes: true })) {

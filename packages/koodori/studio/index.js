@@ -47,7 +47,7 @@ const isDrag = (a, b) => Math.hypot(b.x - a.x, b.y - a.y) > 12;
 const place = (box, rect) => Object.assign(box.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
 
 export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, sourceTimeout = 4000, cssOnly = false } = {}) {
-  if (typeof document === 'undefined' || document.querySelector('[data-ma-studio-root]')) return () => {};
+  if (typeof document === 'undefined' || document.querySelector('[data-koodori-studio-root]')) return () => {};
   const candidatesInPage = `[data-motion-id],${selector}`;
 
   /* ---- state ---- */
@@ -60,39 +60,39 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   const on = (target, type, handler, options = {}) => target.addEventListener(type, handler, { ...options, signal: listeners.signal });
 
   /* ---- elements ---- */
-  const host = make('div', 'ma-studio');
-  host.dataset.maStudio = ''; host.dataset.maStudioRoot = '';
-  const shield = make('div', 'ma-shield'), outlines = make('div', 'ma-outlines'), marquee = make('div', 'ma-marquee'), marqueeCount = make('span');
+  const host = make('div', 'koodori-studio');
+  host.dataset.koodoriStudio = ''; host.dataset.koodoriStudioRoot = '';
+  const shield = make('div', 'koodori-shield'), outlines = make('div', 'koodori-outlines'), marquee = make('div', 'koodori-marquee'), marqueeCount = make('span');
   marquee.append(marqueeCount);
   for (const el of [shield, marquee]) { el.hidden = true; el.setAttribute('aria-hidden', 'true'); }
   outlines.setAttribute('aria-hidden', 'true');
-  const scrollRoom = make('div', 'ma-scroll-room');
-  scrollRoom.dataset.maStudio = ''; scrollRoom.setAttribute('aria-hidden', 'true');
+  const scrollRoom = make('div', 'koodori-scroll-room');
+  scrollRoom.dataset.koodoriStudio = ''; scrollRoom.setAttribute('aria-hidden', 'true');
 
-  const dock = button('ma-dock', '要素を選択', () => armed ? disarm() : arm(), { icon: 'select', keys: 'Alt+M' });
-  const tray = make('aside', 'ma-tray');
+  const dock = button('koodori-dock', '要素を選択', () => armed ? disarm() : arm(), { icon: 'select', keys: 'Alt+M' });
+  const tray = make('aside', 'koodori-tray');
   tray.setAttribute('aria-label', 'Koodori');
   tray.hidden = true;
-  const path = make('div', 'ma-path'), tabs = make('div', 'ma-tabs'), gallery = make('div', 'ma-gallery');
+  const path = make('div', 'koodori-path'), tabs = make('div', 'koodori-tabs'), gallery = make('div', 'koodori-gallery');
   tabs.setAttribute('role', 'radiogroup'); tabs.setAttribute('aria-label', 'きっかけ');
   gallery.setAttribute('role', 'radiogroup'); gallery.setAttribute('aria-label', '動き');
-  const orderButton = button('ma-icon', '順番を逆にする', () => { reverse = !reverse; orderButton.setAttribute('aria-pressed', String(reverse)); renderGallery(); }, { icon: 'order', hideLabel: true });
-  const pickButton = button('ma-icon', '別の要素を選択', () => arm(), { icon: 'select', hideLabel: true, keys: 'Alt+M' });
-  const undoButton = button('ma-icon', '最後の適用を取り消す', () => undo(), { icon: 'undo', hideLabel: true });
-  const closeButton = button('ma-icon', '閉じる', () => { close(); dock.focus({ preventScroll: true }); }, { icon: 'close', hideLabel: true });
-  const head = make('div', 'ma-head'), actions = make('div', 'ma-actions');
-  const note = make('div', 'ma-note'), noteText = make('span');
-  const swapButton = button('ma-swap', '入れ替える', () => apply({ swap: true }));
+  const orderButton = button('koodori-icon', '順番を逆にする', () => { reverse = !reverse; orderButton.setAttribute('aria-pressed', String(reverse)); renderGallery(); }, { icon: 'order', hideLabel: true });
+  const pickButton = button('koodori-icon', '別の要素を選択', () => arm(), { icon: 'select', hideLabel: true, keys: 'Alt+M' });
+  const undoButton = button('koodori-icon', '最後の適用を取り消す', () => undo(), { icon: 'undo', hideLabel: true });
+  const closeButton = button('koodori-icon', '閉じる', () => { close(); dock.focus({ preventScroll: true }); }, { icon: 'close', hideLabel: true });
+  const head = make('div', 'koodori-head'), actions = make('div', 'koodori-actions');
+  const note = make('div', 'koodori-note'), noteText = make('span');
+  const swapButton = button('koodori-swap', '入れ替える', () => apply({ swap: true }));
   note.append(icon('alert'), noteText, swapButton); note.hidden = true; note.setAttribute('role', 'status');
   actions.append(orderButton, pickButton, undoButton, closeButton);
-  const scope = make('div', 'ma-scope');
+  const scope = make('div', 'koodori-scope');
   scope.setAttribute('role', 'radiogroup'); scope.setAttribute('aria-label', '選ぶ範囲');
   head.append(path, scope, note, actions);
-  const applyButton = button('ma-apply', '適用', () => apply());
-  const code = make('code'), copyButton = button('ma-icon', 'クラス名をコピー', () => copyClass(), { icon: 'copy', hideLabel: true });
-  const codeRow = make('div', 'ma-code'), commit = make('div', 'ma-commit');
+  const applyButton = button('koodori-apply', '適用', () => apply());
+  const code = make('code'), copyButton = button('koodori-icon', 'クラス名をコピー', () => copyClass(), { icon: 'copy', hideLabel: true });
+  const codeRow = make('div', 'koodori-code'), commit = make('div', 'koodori-commit');
   codeRow.append(code, copyButton); commit.append(applyButton, codeRow);
-  const body = make('div', 'ma-body'), status = make('p', 'ma-status');
+  const body = make('div', 'koodori-body'), status = make('p', 'koodori-status');
   body.append(gallery, commit);
   status.setAttribute('role', 'status');
   tray.append(head, tabs, body, status);
@@ -139,10 +139,10 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   const collide = boxes => boxes.some((a, i) => boxes.some((b, j) => j > i && a.left - 10 < b.right + 10 && b.left - 10 < a.right + 10 && a.top - 10 < b.bottom + 10 && b.top - 10 < a.bottom + 10));
   function draw(rects) {
     const boxes = rects ?? [...new Set(selection.map(el => { const target = trigger && destination(el, trigger); return target && isRendered(target) ? target : el; }))].filter(el => el.isConnected && isRendered(el)).map(el => el.getBoundingClientRect());
-    outlines.replaceChildren(...boxes.map(rect => { const box = make('div', 'ma-outline'); place(box, rect); return box; }));
+    outlines.replaceChildren(...boxes.map(rect => { const box = make('div', 'koodori-outline'); place(box, rect); return box; }));
     outlines.toggleAttribute('data-tight', collide(boxes));
     if (!rects && takeOff && getPreset(staged) && TRY[trigger] && boxes[0]) {
-      const hint = make('span', 'ma-try', TRY[trigger]);
+      const hint = make('span', 'koodori-try', TRY[trigger]);
       if (boxes[0].top < 44) hint.dataset.below = '';
       outlines.firstElementChild.append(hint);
     }
@@ -184,7 +184,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     const bounds = boundsOf(start, end), hits = new Map();
     for (const el of document.querySelectorAll(candidatesInPage)) {
       // A block counts only where nothing inside it can be chosen by itself.
-      if (!usable(el) || el.matches('main') || (el.hasAttribute('data-ma-stagger-parent') && el.querySelector('[data-motion-id]')) || kind(el) === 'layer') continue;
+      if (!usable(el) || el.matches('main') || (el.hasAttribute('data-koodori-stagger-parent') && el.querySelector('[data-motion-id]')) || kind(el) === 'layer') continue;
       const rect = el.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
       if (rect.width <= 5 || rect.height <= 5 || x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom || !isRendered(el)) continue;
       const unit = selectionUnit(el);
@@ -293,12 +293,12 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     const chain = [];
     const near = (a, b) => ['left', 'top', 'right', 'bottom'].every(side => Math.abs(a[side] - b[side]) < 9);
     for (let el = deepest; el && usable(el) && !el.matches('main'); el = el.parentElement) {
-      if (el !== deepest && el !== chosen && (!sourceOf(el).id || (el.hasAttribute('data-ma-stagger-parent') && ![...el.classList].some(isMotionClass) && near(el.getBoundingClientRect(), chain[0].getBoundingClientRect())))) continue;
+      if (el !== deepest && el !== chosen && (!sourceOf(el).id || (el.hasAttribute('data-koodori-stagger-parent') && ![...el.classList].some(isMotionClass) && near(el.getBoundingClientRect(), chain[0].getBoundingClientRect())))) continue;
       chain.unshift(el);
     }
     const at = chain.indexOf(chosen);
     for (const el of chain.slice(Math.max(0, Math.min(at - 1, chain.length - 4)))) {
-      const crumb = button('ma-crumb', el.localName, () => { if (el !== chosen) select([el], deepest); });
+      const crumb = button('koodori-crumb', el.localName, () => { if (el !== chosen) select([el], deepest); });
       crumb.title = labelOf(el);
       // A tag name alone does not say how far it reaches.
       crumb.addEventListener('pointerenter', () => draw([el.getBoundingClientRect()]));
@@ -317,7 +317,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     scope.hidden = !options.length;
     const same = list => list.length === selection.length && list.every(el => selection.includes(el));
     scope.replaceChildren(...options.map(([label, elements]) => {
-      const option = button('ma-choice', label, () => { if (!same(elements)) select(elements, elements[0], { widen: true }); });
+      const option = button('koodori-choice', label, () => { if (!same(elements)) select(elements, elements[0], { widen: true }); });
       option.setAttribute('role', 'radio'); option.setAttribute('aria-checked', String(same(elements)));
       return option;
     }));
@@ -326,7 +326,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     const names = available();
     tabs.hidden = names.length < 2;
     tabs.replaceChildren(...names.map(name => {
-      const tab = button('ma-tab', triggers[name], () => { stop(); trigger = name; staged = null; renderTabs(); renderGallery(); draw(); tabs.querySelector('[aria-checked=true]').focus(); });
+      const tab = button('koodori-tab', triggers[name], () => { stop(); trigger = name; staged = null; renderTabs(); renderGallery(); draw(); tabs.querySelector('[aria-checked=true]').focus(); });
       tab.setAttribute('role', 'radio'); tab.setAttribute('aria-checked', String(name === trigger)); tab.tabIndex = name === trigger ? 0 : -1;
       tab.dataset.trigger = name;
       if (applied(name)) { tab.dataset.applied = ''; tab.setAttribute('aria-label', `${triggers[name]}（適用中）`); }
@@ -337,14 +337,14 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     stop(); clearTimeout(filling);
     gallery.replaceChildren();
     note.hidden = true;
-    if (!trigger) { gallery.append(make('p', 'ma-empty', 'この要素に合う動きはありません')); stage(null); commit.hidden = true; return; }
+    if (!trigger) { gallery.append(make('p', 'koodori-empty', 'この要素に合う動きはありません')); stage(null); commit.hidden = true; return; }
     commit.hidden = false;
     // Read before anything is tried on the page. A trial adds the same classes.
     const now = current = applied(trigger);
     const options = optionsFor(trigger);
     if (now && now !== 'mixed' && !options.includes(getPreset(now))) options.push(getPreset(now));
     if (staged === null) staged = now === 'mixed' ? undefined : now ?? 'none';
-    const none = button('ma-option ma-none', 'なし', () => stage('none'));
+    const none = button('koodori-option koodori-none', 'なし', () => stage('none'));
     none.dataset.option = 'none';
     gallery.append(none);
     // The space inside a candidate, a little smaller than the box itself.
@@ -352,9 +352,9 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     clashes = findClashes(options);
     const waiting = [];
     for (const preset of options) {
-      const option = button('ma-option', preset.label, () => { stage(preset.id); preview(preset); });
+      const option = button('koodori-option', preset.label, () => { stage(preset.id); preview(preset); });
       option.dataset.option = preset.id;
-      const stageBox = make('span', 'ma-preview');
+      const stageBox = make('span', 'koodori-preview');
       stageBox.setAttribute('aria-hidden', 'true'); stageBox.inert = true;
       let mini;
       const fill = () => {
@@ -365,8 +365,8 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
       };
       waiting.push(fill);
       option.prepend(stageBox);
-      if (now === preset.id) { const badge = make('span', 'ma-applied'); badge.append(icon('check')); badge.title = '適用中'; option.append(badge); }
-      if (['blocked', 'double', 'covered', 'spills'].includes(clashes.get(preset.id)?.level)) { const badge = make('span', 'ma-clash'); badge.append(icon('alert')); badge.title = messageOf(preset, clashes.get(preset.id)); option.append(badge); option.setAttribute('aria-label', `${preset.label}（${badge.title}）`); }
+      if (now === preset.id) { const badge = make('span', 'koodori-applied'); badge.append(icon('check')); badge.title = '適用中'; option.append(badge); }
+      if (['blocked', 'double', 'covered', 'spills'].includes(clashes.get(preset.id)?.level)) { const badge = make('span', 'koodori-clash'); badge.append(icon('alert')); badge.title = messageOf(preset, clashes.get(preset.id)); option.append(badge); option.setAttribute('aria-label', `${preset.label}（${badge.title}）`); }
       let stopMini;
       const start = () => { if (reducedMotion()) return; fill(); stopMini?.(); stopMini = mini.play(); preview(preset); };
       option.addEventListener('pointerenter', start);
@@ -422,8 +422,8 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   function stage(id) {
     stop(); staged = id;
     const now = current ?? 'none';
-    const chosen = [...gallery.querySelectorAll('.ma-option')].find(option => option.dataset.option === id);
-    for (const option of gallery.querySelectorAll('.ma-option')) {
+    const chosen = [...gallery.querySelectorAll('.koodori-option')].find(option => option.dataset.option === id);
+    for (const option of gallery.querySelectorAll('.koodori-option')) {
       option.setAttribute('aria-checked', String(option === chosen));
       option.tabIndex = option === (chosen ?? gallery.firstElementChild) ? 0 : -1;
     }
@@ -652,7 +652,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
       if (armed) disarm(); else { close(); dock.focus({ preventScroll: true }); }
       return;
     }
-    const group = document.activeElement?.closest?.('.ma-tabs,.ma-gallery');
+    const group = document.activeElement?.closest?.('.koodori-tabs,.koodori-gallery');
     if (!group || !host.contains(group)) return;
     const items = [...group.querySelectorAll('[role=radio]')], index = items.indexOf(document.activeElement);
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {

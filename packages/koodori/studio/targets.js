@@ -6,7 +6,7 @@ const CONTROL = `a[href],button,summary,label,input,select,textarea,[role=tab],[
 const CHOICES = '[role=tablist],[role=radiogroup],[role=toolbar],nav';
 const LAYER = 'dialog,[popover],[role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip]';
 export const SELECTABLE = 'button,a,h1,h2,h3,p,img,article,input,label,select,textarea,summary,details,dialog';
-export const inStudio = el => Boolean(el.closest('[data-ma-studio]'));
+export const inStudio = el => Boolean(el.closest('[data-koodori-studio]'));
 
 export function kind(el) {
   const hint = el.getAttribute('data-motion-type');
@@ -28,12 +28,12 @@ export function kind(el) {
 
 const DRAWN = /(?:^|\s)anim-(?:hover-(?:underline|center|fill|flood)|press-ripple|add-flash)(?:\s|$)/;
 const byId = id => id ? document.getElementById(id) : null;
-const marked = el => el?.closest('[data-motion-id],[data-ma-component-host]') === el;
+const marked = el => el?.closest('[data-motion-id],[data-koodori-component-host]') === el;
 
 const isButtonLike = el => el.matches('button,[role=button]');
 
 /** Where a switch stands beside its words, only the switch is the thing to move. A chip with its own box moves as a whole. */
-const drawnPart = el => isBare(el) ? el.querySelector(':scope > [data-ma-control-part]') : null;
+const drawnPart = el => isBare(el) ? el.querySelector(':scope > [data-koodori-control-part]') : null;
 
 /** A motion does not always belong to the element that was clicked: a tab's motion belongs to the row of tabs. */
 export function destination(el, trigger) {
@@ -62,7 +62,7 @@ export function destination(el, trigger) {
 export function rowOf(el) {
   for (let item = selectionUnit(el), level = 0; level < 5 && item.parentElement && item.parentElement !== document.body; item = item.parentElement, level++) {
     const row = item.parentElement, items = [...row.children].filter(child => child.localName === item.localName);
-    if (items.length >= 3 && items.length === row.children.length && !items.some(child => child.hasAttribute('data-ma-stagger-parent')) && row.hasAttribute('data-motion-id')) return { row, item, items };
+    if (items.length >= 3 && items.length === row.children.length && !items.some(child => child.hasAttribute('data-koodori-stagger-parent')) && row.hasAttribute('data-motion-id')) return { row, item, items };
   }
   return null;
 }
@@ -103,7 +103,7 @@ export function scrollerOf(el, axis = 'Y') {
 function movesWithScroll(el, { id }) {
   const scroller = scrollerOf(el);
   if (!scroller || getComputedStyle(scroller).overflowY === 'hidden') return false;
-  const page = scroller === document.scrollingElement, added = scroller.querySelector('.ma-scroll-room')?.offsetHeight ?? 0;
+  const page = scroller === document.scrollingElement, added = scroller.querySelector('.koodori-scroll-room')?.offsetHeight ?? 0;
   const room = scroller.scrollHeight - added - scroller.clientHeight;
   if (room < 1) return false;
   const box = el.getBoundingClientRect(), top = box.top + scroller.scrollTop - (page ? 0 : scroller.getBoundingClientRect().top + scroller.clientTop);
@@ -119,7 +119,7 @@ export function fits(el, preset, looksRight = () => true) {
   if (preset.group) return preset.targets.includes(kind(el));
   if (preset.list && !isListed(target)) return false;
   if (preset.oneLine && !isOneLine(target)) return false;
-  const part = target.hasAttribute('data-ma-control-part'), type = kind(target);
+  const part = target.hasAttribute('data-koodori-control-part'), type = kind(target);
   if (part && (preset.draws || needsScript(preset))) return false;
   const asButton = (type === 'toggle' || part) && preset.targets.includes('button');
   if (preset.trigger !== 'select' && !preset.frame && !asButton && !preset.targets.includes(type)) return false;
@@ -165,7 +165,7 @@ export function pick(el, selector) {
   const control = el.closest(CONTROL);
   if (hinted && (!control || control.contains(hinted))) return hinted;
   const item = (control && (marked(control) || control.matches(selector)) ? control : null)
-    ?? el.closest('[data-motion-id]:not([data-ma-stagger-parent],[data-ma-control-part])') ?? el.closest(selector) ?? el.closest('[data-ma-stagger-parent]:not(main)');
+    ?? el.closest('[data-motion-id]:not([data-koodori-stagger-parent],[data-koodori-control-part])') ?? el.closest(selector) ?? el.closest('[data-koodori-stagger-parent]:not(main)');
   return item ? selectionUnit(item) : null;
 }
 
@@ -200,14 +200,14 @@ export function labelOf(el) {
 
 export function sourceOf(el) {
   const marker = el.getAttribute('data-motion-id');
-  const host = el.getAttribute('data-ma-component-host');
+  const host = el.getAttribute('data-koodori-component-host');
   if (!host) return { id: marker };
-  if (marker && marker !== host && el.hasAttribute('data-ma-forwards-class')) return { id: marker, host };
+  if (marker && marker !== host && el.hasAttribute('data-koodori-forwards-class')) return { id: marker, host };
   return { id: host, shared: true };
 }
 export function renderedSources() {
   const groups = new Map();
-  for (const el of document.querySelectorAll('[data-motion-id],[data-ma-component-host]')) {
+  for (const el of document.querySelectorAll('[data-motion-id],[data-koodori-component-host]')) {
     if (inStudio(el)) continue;
     const { id } = sourceOf(el);
     if (!id) continue;
