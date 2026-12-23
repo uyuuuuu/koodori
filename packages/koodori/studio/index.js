@@ -158,13 +158,17 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
 
   /** The browser closes popovers when anything outside is pressed. Studio must not count as outside. */
   let keepOpen = [];
+  const reopenedLayers = new WeakSet();
   function rememberLayers() { keepOpen = [...document.querySelectorAll('[popover]')].filter(el => el !== host && el.popover !== 'manual' && el.matches(':popover-open')); }
   function restoreLayers() {
     const closed = keepOpen.filter(el => el.isConnected && !el.matches(':popover-open'));
     keepOpen = [];
+    const focused = document.activeElement;
     for (const el of closed) {
+      reopenedLayers.add(el);
       el.setAttribute('data-anim-hold', '');
       el.showPopover();
+      if (host.contains(focused) && el.contains(document.activeElement)) focused.focus({ preventScroll: true });
       requestAnimationFrame(() => requestAnimationFrame(() => el.removeAttribute('data-anim-hold')));
     }
     if (closed.length) { raise(); draw(); }
@@ -766,8 +770,15 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   on(document, 'toggle', event => {
     // A layer that was closed by pressing Studio is about to be opened again.
     if (!(event.target instanceof HTMLElement) || inStudio(event.target) || keepOpen.includes(event.target)) return;
-    const layer = event.target.matches('dialog,[popover]');
-    if (layer) { modal = topModal(); raise(); }
+    const el = event.target;
+    if (reopenedLayers.delete(el) && event.newState === 'open' && host.contains(document.activeElement)) {
+      // Menu toggle handlers can focus a menu item after Studio has finished handling the press.
+      const focused = document.activeElement;
+      requestAnimationFrame(() => {
+        if (host.contains(focused) && el.contains(document.activeElement)) focused.focus({ preventScroll: true });
+      });
+    }
+    if (el.matches('dialog,[popover]')) { modal = topModal(); raise(); }
     if (stopLive || busy) return;
     // The layer whose motion is being tried is closed and opened by hand. It stays chosen.
     if (takeOff && selection.includes(event.target)) { draw(); return; }

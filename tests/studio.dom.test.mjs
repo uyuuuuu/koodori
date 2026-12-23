@@ -239,6 +239,32 @@ test('while choosing, Enter takes the focused element and the page does not act 
   assert.equal(acted, 0);
 });
 
+test('reopening a menu after picking keeps arrow keys on the Studio candidates', async t => {
+  const page = install(t, '<div popover="auto" role="menu"><button data-motion-id="item" role="menuitemradio" style="display:block">Earlier</button></div>');
+  const menu = page.$('[role=menu]'), item = page.$('[role=menuitemradio]');
+  // Simulate the browser dismissing the popover and the menu focusing its item on reopen.
+  let open = true;
+  const matches = menu.matches.bind(menu);
+  menu.matches = selector => selector === ':popover-open' ? open : matches(selector);
+  menu.showPopover = () => { open = true; };
+  menu.addEventListener('toggle', () => item.focus());
+  item.focus();
+  page.$('.koodori-dock').click();
+  page.pick(item);
+  open = false;
+  page.point(page.document.body, 'click', 20, 20);
+  assert.equal(open, true);
+  menu.dispatchEvent(Object.assign(new page.window.Event('toggle'), { newState: 'open' }));
+  await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+
+  assert.equal(page.document.activeElement, page.option('none'));
+  page.key('ArrowRight');
+  assert.equal(page.document.activeElement, page.option('hover-lift'));
+  page.key('ArrowLeft');
+  assert.equal(page.document.activeElement, page.option('none'));
+  assert.equal(open, true);
+});
+
 test('a chosen motion stays on to be tried by hand, and leaves with the choice', async t => {
   const page = install(t, '<button data-motion-id="a" class="anim-hover-lift" style="display:block">A</button><button data-motion-id="b" data-x="200" style="display:block">B</button>');
   const button = page.$('[data-motion-id=a]');
