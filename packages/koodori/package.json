@@ -4,6 +4,8 @@
   "type": "module",
   "description": "Pick UI motion on your own page and write it to the source as Tailwind classes.",
   "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/uyuuuuu/koodori.git", "directory": "packages/koodori" },
+  "bugs": { "url": "https://github.com/uyuuuuu/koodori/issues" },
   "files": ["core", "dev", "studio", "next.js", "next.d.ts", "react.js", "react.d.ts", "tailwind.css", "motions.css"],
   "exports": {
     ".": { "style": "./tailwind.css", "types": "./core/index.d.ts", "default": "./core/index.js" },

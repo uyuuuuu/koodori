@@ -7,7 +7,13 @@
 + <button aria-pressed={saved} className="rounded-md px-3 anim-toggle-pop">保存</button>
 ```
 
-npmではまだ公開していません。今は、このリポジトリのデモで試せます。
+```powershell
+npm install -D koodori
+```
+
+入れたあとに書き足すものは[自分のプロジェクトに入れる](#自分のプロジェクトに入れる)にあります。
+
+先に試すだけなら、このリポジトリのデモが使えます。
 
 ```powershell
 npm install
@@ -49,7 +55,7 @@ Node.js 22.18以上が必要です。`http://127.0.0.1:4173`で、架空の展�
 
 ## 自分のプロジェクトに入れる
 
-3か所に書き足します。`npm install`が設定やソースを書き換えることはありません。
+`npm install -D koodori`のあと、3か所に書き足します。`npm install`が設定やソースを書き換えることはありません。
 
 ```css
 /* globals.css */

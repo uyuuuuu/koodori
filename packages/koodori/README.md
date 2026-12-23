@@ -4,7 +4,11 @@
 
 自分のページの上で動きを選び、Tailwindのクラスとしてソースに書くツール。
 
-まだnpmには公開していない。試すときは、このフォルダで`npm pack`し、できた`.tgz`を使う側で`npm install -D`する。
+```powershell
+npm install -D koodori
+```
+
+そのあと、3か所に書き足す。
 
 ```css
 @import 'tailwindcss';
@@ -43,6 +47,10 @@ Studioと書き込み口は`next dev`のときだけ動く。
 | `koodori`（Tailwind用のCSS） | Tailwind CSS 4.1以上 |
 | `koodori/react` | React 19以上 |
 | `koodori/next`（Studioと書き込み） | 上のすべてと、Next.js 15.3以上、TypeScript 5以上 |
+
+確かめたのは、Next.js 15.5.31（WebpackとTurbopack）、React 19.1、Tailwind CSS 4.1.6、Chrome 159。Next.js 16、Safari、Firefox、スマホの実機ではまだ確かめていない。
+
+使い方、動きの一覧、今の限界は[GitHubのREADME](https://github.com/uyuuuuu/koodori#readme)にある。
 
 ## ライセンス
 
