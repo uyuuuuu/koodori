@@ -54,20 +54,23 @@ export function placeTray(tray, { grip, corner, gallery, most, done, signal }) {
   if (!isPlace(spot)) spot = null;
   // `width` counts only while the tray floats. `list` is the height of the candidates, and 0 shows only their names.
   let size = load(SIZE) ?? {};
+  /** The window that holds the tray, if it was taken out of the page. */
+  let away = null;
 
-  const floats = () => Boolean(spot && spot !== 'top' && !small());
+  const floats = () => Boolean(!away && spot && spot !== 'top' && !small());
   const width = () => between(LEAST, Number.isFinite(size.width) ? size.width : WIDTH, screen().width - MARGIN * 2);
-  const narrow = () => small() || (floats() && width() < 640);
+  const narrow = () => away ? away.innerWidth < 640 : small() || (floats() && width() < 640);
   const rowHeight = () => gallery.firstElementChild?.offsetHeight ?? 0;
 
   /** Every trigger gets the same height, that of the one with the most candidates. Changing it must not cover the element, or move the tabs away from the pointer. */
   function fit() {
-    tray.toggleAttribute('data-sized', Number.isFinite(size.list));
-    tray.toggleAttribute('data-compact', size.list === 0);
-    tray.removeAttribute('data-wrap');
-    if (size.list === 0) return;
-    const row = rowHeight(), chosen = Number.isFinite(size.list);
-    if (chosen ? size.list < row * WRAPS : small() || innerHeight < 820) return;
+    tray.removeAttribute('data-wrap'); tray.removeAttribute('data-compact');
+    const left = away && space(), list = away ? (left < rowHeight() ? 0 : left) : size.list, chosen = Number.isFinite(list);
+    tray.toggleAttribute('data-sized', chosen);
+    tray.toggleAttribute('data-compact', list === 0);
+    if (list === 0) { if (away) tray.style.setProperty('--koodori-list', `${space()}px`); return; }
+    const row = rowHeight();
+    if (chosen ? list < row * WRAPS : small() || innerHeight < 820) return;
     tray.setAttribute('data-wrap', '');
     const gap = 8, none = gallery.firstElementChild?.offsetWidth ?? 0, option = (gallery.children[1]?.offsetWidth ?? none) + gap;
     const inner = gallery.clientWidth - 6 + gap;
@@ -75,8 +78,13 @@ export function placeTray(tray, { grip, corner, gallery, most, done, signal }) {
     const beside = Math.max(0, Math.floor((inner - none - gap) / option)), perRow = Math.max(1, Math.floor(inner / option));
     const all = (1 + Math.max(0, Math.ceil((most() - beside) / perRow))) * (row + gap) - gap + 6;
     const frame = tray.offsetHeight - gallery.offsetHeight;
-    const height = Math.min(all, chosen ? Math.min(size.list, innerHeight - MARGIN * 2 - frame) : Math.min(312, innerHeight * .22));
+    const height = Math.min(all, away ? list : chosen ? Math.min(list, innerHeight - MARGIN * 2 - frame) : Math.min(312, innerHeight * .22));
     tray.style.setProperty('--koodori-list', `${height}px`);
+  }
+  /** What a window leaves for the candidates. */
+  function space() {
+    const body = gallery.parentElement;
+    return away.innerHeight - body.offsetTop - (body.offsetHeight - gallery.offsetHeight) - MARGIN;
   }
   function settle() {
     if (tray.hidden) return;
@@ -87,7 +95,8 @@ export function placeTray(tray, { grip, corner, gallery, most, done, signal }) {
     fit();
     if (!free) {
       tray.style.left = tray.style.top = '';
-      if (spot) tray.toggleAttribute('data-top', spot === 'top' || spot.y < innerHeight / 2);
+      if (away) tray.removeAttribute('data-top');
+      else if (spot) tray.toggleAttribute('data-top', spot === 'top' || spot.y < innerHeight / 2);
       docked = tray.getBoundingClientRect().height;
       return;
     }
@@ -154,5 +163,5 @@ export function placeTray(tray, { grip, corner, gallery, most, done, signal }) {
     reset() { size = {}; settle(); finish(); },
   });
 
-  return { settle, narrow, auto: () => !spot, held: () => moving() || resizing() };
+  return { settle, narrow, move(view) { away = view; settle(); }, auto: () => !away && !spot, held: () => moving() || resizing() };
 }

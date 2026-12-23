@@ -36,6 +36,13 @@
 .koodori-grip:hover::before { background: var(--koodori-muted); }
 .koodori-grip:active { cursor: grabbing !important; }
 .koodori-tray[data-sized] { max-height: calc(100dvh - 24px); }
+/* In a window of its own, the tray is the window. */
+.koodori-window { background: #fff; pointer-events: auto; }
+.koodori-window .koodori-tray { position: absolute; inset: 0; max-width: none; max-height: none; align-content: start; border-radius: 0; box-shadow: none; padding: 12px; }
+.koodori-window :is(.koodori-grip, .koodori-corner) { display: none; }
+.koodori-wait { position: absolute; inset: 0; display: grid; place-items: center; }
+.koodori-wait .koodori-apply { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.koodori-tray:not([hidden]) + .koodori-wait { display: none; }
 /* On the side that can move: above the candidates at the bottom of the page, below them anywhere else. */
 .koodori-corner { position: absolute; top: 0; right: 0; width: 22px; height: 22px; padding: 0 !important; background: none; cursor: ns-resize !important; touch-action: none; }
 .koodori-corner::before { content: ''; position: absolute; top: 5px; right: 5px; width: 13px; height: 13px; border: solid var(--koodori-line); border-width: 3px 3px 0 0; border-top-right-radius: 14px; }
@@ -123,6 +130,8 @@
 .koodori-tray[data-compact] .koodori-option > span { margin-inline: 0 !important; }
 .koodori-tray[data-compact] .koodori-preview, .koodori-tray[data-compact] .koodori-code { display: none !important; }
 .koodori-tray[data-compact] :is(.koodori-applied, .koodori-clash) { position: static; width: 16px; height: 16px; }
+/* A window has the room anyway, so the names use all of it. */
+.koodori-window .koodori-tray[data-compact] .koodori-gallery { flex-wrap: wrap; align-content: flex-start; max-height: max(44px, var(--koodori-list)); overflow: hidden auto; }
 .koodori-tray[data-compact] .koodori-body { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .koodori-tray[data-compact] .koodori-commit { grid-template-columns: auto; min-width: 0; }
 .koodori-tray[data-compact] .koodori-apply { min-width: 96px; height: 40px; }
@@ -139,5 +148,9 @@
 .koodori-tray[data-narrow] .koodori-path:has(+ .koodori-scope:not([hidden])) { flex: 1 1 40px; }
 .koodori-tray[data-narrow] .koodori-path:has(+ .koodori-scope:not([hidden])) .koodori-crumb { display: none; }
 .koodori-tray[data-narrow] .koodori-head { gap: 8px; }
+.koodori-tray[data-narrow] .koodori-actions { gap: 0; }
+.koodori-tray[data-narrow] .koodori-actions .koodori-icon { width: 32px; }
+/* A phone has no second window to put beside the page. */
+@media (hover: none) { .koodori-out { display: none !important; } }
 .koodori-tray[data-narrow] .koodori-note { order: 1; flex-basis: 100%; justify-content: flex-start; }
 @media (max-width: 720px) { .koodori-tray { inset-inline: 6px; } }

@@ -3,12 +3,13 @@ import { readClass, withinClass } from '../core/presets.js';
 import { clashOf, coverOf, rulesOf, spills } from './clash.js';
 import { capture, classesFor, lengthOf, miniature, performLive, reducedMotion } from './preview.js';
 import { placeTray } from './place.js';
+import { takeOut } from './window.js';
 import { blockAround, covers, destination, fits, hasLook, inStudio, isRendered, kind, labelOf, movedBy, peersOf, pick, placeOf, renderedSources, rowOf, SELECTABLE, selectionUnit, sideOf, sourceOf, surroundings, targetFor } from './targets.js';
 
 const ORDER = ['value', 'select', 'toggle', 'open', 'expand', 'notify', 'hover', 'press', 'add', 'reveal', 'scroll'];
 const ICONS = {
   select: 'M4 4l7 16 2.3-6.7L20 11z', close: 'M6 6l12 12M18 6L6 18', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
-  copy: 'M9 9h11v11H9zM5 15H4V4h11v1', order: 'M7 20V4M3 8l4-4 4 4M17 4v16M21 16l-4 4-4-4', check: 'M5 12.5l4.5 4.5L19 7', alert: 'M12 7v6M12 17v.01',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1', out: 'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9', back: 'M10 5H5v14h14v-5M12 5v7h7M12 12l8-8', order: 'M7 20V4M3 8l4-4 4 4M17 4v16M21 16l-4 4-4-4', check: 'M5 12.5l4.5 4.5L19 7', alert: 'M12 7v6M12 17v.01',
 };
 /** How the chosen motion can be tried by hand. A message or an added row cannot be brought about so easily. */
 const TRY = { hover: 'ホバーで試せます', press: '押して試せます', toggle: '押して試せます', select: '押して試せます', value: '動かして試せます', open: '開いて試せます', expand: '開いて試せます', reveal: 'スクロールで試せます', scroll: 'スクロールで試せます' };
@@ -55,7 +56,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   /* ---- state ---- */
   let selection = [], origin = [], positions = new Map(), deepest = null;
   let trigger = null, current = null, staged = null, reverse = false, reach = [];
-  let armed = false, drag = null, frame = 0, most = 0, tall = 0, small = false;
+  let armed = false, drag = null, frame = 0, most = 0, tall = 0, small = false, away = null;
   let stopLive = null, takeOff = null, undoToken = null, busy = false;
   let looks = new Map(), clashes = new Map(), filling = 0;
   const listeners = new AbortController();
@@ -85,12 +86,13 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   const orderButton = button('koodori-icon', '順番を逆にする', () => { reverse = !reverse; orderButton.setAttribute('aria-pressed', String(reverse)); renderGallery(); }, { icon: 'order', hideLabel: true });
   const pickButton = button('koodori-icon', '別の要素を選択', () => arm(), { icon: 'select', hideLabel: true, keys: 'Alt+M' });
   const undoButton = button('koodori-icon', '最後の適用を取り消す', () => undo(), { icon: 'undo', hideLabel: true });
+  const outButton = button('koodori-icon koodori-out', '別ウィンドウに出す', () => away ? away.close() : leave(), { icon: 'out', hideLabel: true });
   const closeButton = button('koodori-icon', '閉じる', () => { close(); dock.focus({ preventScroll: true }); }, { icon: 'close', hideLabel: true });
   const head = make('div', 'koodori-head'), actions = make('div', 'koodori-actions');
   const note = make('div', 'koodori-note'), noteText = make('span');
   const swapButton = button('koodori-swap', '入れ替える', () => apply({ swap: true }));
   note.append(icon('alert'), noteText, swapButton); note.hidden = true; note.setAttribute('role', 'status');
-  actions.append(orderButton, pickButton, undoButton, closeButton);
+  actions.append(orderButton, pickButton, undoButton, outButton, closeButton);
   const scope = make('div', 'koodori-scope');
   scope.setAttribute('role', 'radiogroup'); scope.setAttribute('aria-label', '選ぶ範囲');
   head.append(path, scope, note, actions);
@@ -114,6 +116,32 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   for (const type of ['pointerenter', 'focus']) applyButton.addEventListener(type, () => { if (reach.length > 1) draw(reach.filter(isRendered).map(el => el.getBoundingClientRect())); });
   for (const type of ['pointerleave', 'blur']) applyButton.addEventListener(type, () => { if (reach.length > 1) draw(); });
   host.append(shield, outlines, marquee, dock, tray);
+
+  /* ---- a window of its own ---- */
+  /** What a key pressed in this window is for. In the page, only while nothing there has the focus: the user may be typing. */
+  const focused = view => (away && (view === away || document.activeElement === document.body) ? away.document : document).activeElement;
+  async function leave() {
+    const taken = await takeOut(tray, { closed() {
+      away = null; label(outButton, '別ウィンドウに出す', 'out');
+      spot.move(null);
+      if (small !== spot.narrow()) renderGallery();
+      show(); if (selection.length) keepVisible();
+    } });
+    if (!taken) { status.textContent = '別ウィンドウを開けませんでした'; return; }
+    away = taken.view; label(outButton, 'ページに戻す', 'back');
+    const wait = make('div', 'koodori-wait');
+    wait.append(button('koodori-apply', '要素を選択', () => arm(), { icon: 'select', keys: 'Alt+M' }));
+    taken.frame.append(wait);
+    on(away, 'keydown', onKey, { capture: true });
+    on(away, 'resize', () => spot.settle());
+    // The copied stylesheets arrive a little later, and the sizes with them.
+    for (const link of away.document.querySelectorAll('link')) on(link, 'load', () => { spot.settle(); showChosen(); });
+    scrollRoom.remove();
+    spot.move(away);
+    if (small !== spot.narrow()) renderGallery();
+    showChosen(); draw();
+  }
+  function label(el, text, name) { el.title = text; el.setAttribute('aria-label', text); el.replaceChildren(icon(name)); }
 
   /* ---- staying above the page ---- */
   const topModal = () => [...document.querySelectorAll('dialog[open]')].findLast(dialog => dialog.matches(':modal'));
@@ -224,6 +252,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   }
   /** Scrolls the page first. Where nothing can scroll, the tray itself moves to the top. */
   function keepVisible() {
+    if (away) { draw(); return; }
     // A place chosen by hand is not changed.
     if (!spot.auto()) { draw(); return; }
     tray.removeAttribute('data-top');
@@ -638,13 +667,13 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   }
   function finish() {
     busy = false;
-    const inside = host.contains(document.activeElement) || document.activeElement === document.body;
+    const inside = tray.contains(focused(away)) || document.activeElement === document.body;
     if (trigger && !available().includes(trigger)) trigger = firstTrigger();
     renderTray(); show();
     if (inside && !tray.hidden) gallery.querySelector('[aria-checked=true]')?.focus({ preventScroll: true });
   }
   async function copyClass() {
-    try { await navigator.clipboard.writeText(code.textContent); copyButton.dataset.done = ''; setTimeout(() => delete copyButton.dataset.done, 1200); }
+    try { await (away ?? window).navigator.clipboard.writeText(code.textContent); copyButton.dataset.done = ''; setTimeout(() => delete copyButton.dataset.done, 1200); }
     catch { status.textContent = 'コピーできませんでした'; }
   }
 
@@ -691,7 +720,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   }, { capture: true });
   for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'focusin', 'focusout', 'keydown']) on(host, type, event => event.stopPropagation());
 
-  on(window, 'keydown', event => {
+  const onKey = event => {
     if (event.altKey && event.code === 'KeyM') { event.preventDefault(); if (armed) disarm(); else arm(); return; }
     if (armed && (event.key === 'Enter' || event.key === ' ') && !(event.target instanceof Element && inStudio(event.target))) {
       // The key chooses. It must not also open the link or press the button.
@@ -707,15 +736,16 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
       if (armed) disarm(); else { close(); dock.focus({ preventScroll: true }); }
       return;
     }
-    const group = document.activeElement?.closest?.('.koodori-tabs,.koodori-gallery');
-    if (!group || !host.contains(group)) return;
-    const items = [...group.querySelectorAll('[role=radio]')], index = items.indexOf(document.activeElement);
+    const at = focused(event.currentTarget), group = at?.closest?.('.koodori-tabs,.koodori-gallery');
+    if (!group || !tray.contains(group)) return;
+    const items = [...group.querySelectorAll('[role=radio]')], index = items.indexOf(at);
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       const next = items[(index + (event.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length];
       next.focus(); next.click();
     } else if (event.key === 'Enter' && group === gallery) { event.preventDefault(); apply(); }
-  }, { capture: true });
+  };
+  on(window, 'keydown', onKey, { capture: true });
 
   on(window, 'focusin', event => { if (armed && !drag && !(event.target instanceof Element && inStudio(event.target))) outlineFocused(); }, { capture: true });
   on(window, 'scroll', () => { if (drag) paintDrag(); else if (!armed) draw(); }, { capture: true });
@@ -751,5 +781,5 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   home.observe(document.body, { childList: true, subtree: true });
 
   show();
-  return () => { stop(); listeners.abort(); home.disconnect(); grown?.disconnect(); cancelAnimationFrame(frame); scrollRoom.remove(); host.remove(); };
+  return () => { away?.close(); stop(); listeners.abort(); home.disconnect(); grown?.disconnect(); cancelAnimationFrame(frame); scrollRoom.remove(); host.remove(); };
 }

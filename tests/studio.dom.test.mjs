@@ -455,3 +455,36 @@ test('the corner shrinks the candidates to their names, and they still work', as
   corner.click();
   assert.deepEqual([tray.hasAttribute('data-sized'), saved()], [false, null]);
 });
+
+test('the tray goes to a window of its own and comes back with what was chosen', async t => {
+  const page = install(t, '<button data-motion-id="a" style="display:block">A</button>');
+  const { window: view } = new JSDOM('<body></body>', { url: 'http://localhost:4173', pretendToBeVisual: true });
+  view.close = () => view.dispatchEvent(new view.Event('pagehide'));
+  page.window.open = () => view;
+  page.$('.koodori-dock').click(); page.pick(page.$('[data-motion-id=a]'));
+  page.option('hover-grow').click();
+  const out = page.$('.koodori-out');
+  out.click();
+  await wait(5);
+  const inside = selector => view.document.querySelector(selector);
+  assert.equal(page.$('.koodori-tray'), null);
+  assert.equal(inside('.koodori-option[aria-checked=true]').dataset.option, 'hover-grow');
+  // A key works in either window, but not while the user is somewhere in the page.
+  inside('.koodori-option[aria-checked=true]').focus();
+  page.key('ArrowRight');
+  assert.equal(inside('.koodori-option[aria-checked=true]').dataset.option, 'hover-nudge');
+  page.$('[data-motion-id=a]').focus(); page.key('ArrowRight');
+  assert.equal(inside('.koodori-option[aria-checked=true]').dataset.option, 'hover-nudge');
+  out.click();
+  assert.equal(page.$('.koodori-option[aria-checked=true]').dataset.option, 'hover-nudge');
+  assert.equal(out.getAttribute('aria-label'), '別ウィンドウに出す');
+});
+
+test('a browser that refuses the window leaves the tray in the page', async t => {
+  const page = install(t, '<button data-motion-id="a" style="display:block">A</button>');
+  page.window.open = () => null;
+  page.$('.koodori-dock').click(); page.pick(page.$('[data-motion-id=a]'));
+  page.$('.koodori-out').click();
+  await wait(5);
+  assert.equal(page.$('.koodori-status').textContent, '別ウィンドウを開けませんでした');
+});
