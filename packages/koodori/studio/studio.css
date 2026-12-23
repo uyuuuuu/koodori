@@ -24,11 +24,17 @@
 
 .koodori-tray {
   position: fixed; inset: auto 12px max(12px, env(safe-area-inset-bottom)); max-width: 1160px; max-height: 50dvh; margin-inline: auto;
-  display: grid; gap: 10px; padding: 14px; overflow: auto; border-radius: 24px; pointer-events: auto;
+  display: grid; gap: 10px; padding: 20px 14px 14px; overflow: auto; border-radius: 24px; pointer-events: auto;
   background: #fff; box-shadow: 0 0 0 1px #2b264014, 0 12px 40px #0003;
 }
 /* The lowest controls of a fixed panel cannot be scrolled above the tray. */
 .koodori-tray[data-top] { inset-block: 12px auto; }
+/* Moved by its handle. place.js sets where. */
+.koodori-tray[data-free] { inset: auto; width: min(760px, 100vw - 24px); margin: 0; }
+.koodori-grip { position: absolute; top: 0; left: 50%; width: 120px; height: 20px; padding: 0 !important; translate: -50%; border-radius: 99px; background: none; cursor: grab !important; touch-action: none; }
+.koodori-grip::before { content: ''; display: block; width: 40px; height: 5px; margin: auto; border-radius: 99px; background: var(--koodori-line); }
+.koodori-grip:hover::before { background: var(--koodori-muted); }
+.koodori-grip:active { cursor: grabbing !important; }
 .koodori-head, .koodori-path, .koodori-actions, .koodori-tabs, .koodori-scope, .koodori-code { display: flex; align-items: center; min-width: 0; }
 .koodori-head { gap: 12px; }
 .koodori-path { gap: 4px; padding-inline-start: 4px; white-space: nowrap; overflow: hidden; }
@@ -101,13 +107,13 @@
 .koodori-marquee { border: 2px solid var(--koodori-ink); border-radius: 6px; background: #cbbcff3d; }
 .koodori-marquee span { position: absolute; top: 6px; left: 6px; padding: 2px 9px; border-radius: 99px; background: var(--koodori-ink); color: #fff; white-space: nowrap; }
 
-/* With room to spare, every candidate is in sight at once. */
+/* With room to spare, candidates wrap. The second row is cut off on purpose: it shows that there is more, and leaves the page in sight. */
 @media (min-width: 721px) and (min-height: 820px) {
-  .koodori-gallery { flex-wrap: wrap; max-height: min(312px, 34dvh); overflow: hidden auto; }
+  .koodori-gallery { flex-wrap: wrap; align-content: flex-start; min-height: min(var(--koodori-full, 0px), 312px, 22dvh); max-height: min(312px, 22dvh); overflow: hidden auto; }
   .koodori-tray { max-height: 60dvh; }
 }
 @media (max-width: 720px) {
-  .koodori-tray { inset-inline: 6px; padding: 10px; border-radius: 20px; }
+  .koodori-tray { inset-inline: 6px; padding: 18px 10px 10px; border-radius: 20px; }
   .koodori-body { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .koodori-option:not(.koodori-none), .koodori-tray[data-many] .koodori-option:not(.koodori-none) { flex-basis: 118px; grid-template-rows: 68px auto; }
   .koodori-commit { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; }

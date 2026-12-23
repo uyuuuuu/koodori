@@ -2,6 +2,7 @@ import { belongsTo, getPreset, isMotionClass, motionClass, needsScript, presets,
 import { readClass, withinClass } from '../core/presets.js';
 import { clashOf, coverOf, rulesOf, spills } from './clash.js';
 import { capture, classesFor, lengthOf, miniature, performLive, reducedMotion } from './preview.js';
+import { movable } from './place.js';
 import { blockAround, covers, destination, fits, hasLook, inStudio, isRendered, kind, labelOf, movedBy, peersOf, pick, placeOf, renderedSources, rowOf, SELECTABLE, selectionUnit, sideOf, sourceOf, surroundings, targetFor } from './targets.js';
 
 const ORDER = ['value', 'select', 'toggle', 'open', 'expand', 'notify', 'hover', 'press', 'add', 'reveal', 'scroll'];
@@ -54,7 +55,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   /* ---- state ---- */
   let selection = [], origin = [], positions = new Map(), deepest = null;
   let trigger = null, current = null, staged = null, reverse = false, reach = [];
-  let armed = false, drag = null, frame = 0;
+  let armed = false, drag = null, frame = 0, most = 0, tall = 0;
   let stopLive = null, takeOff = null, undoToken = null, busy = false;
   let looks = new Map(), clashes = new Map(), filling = 0;
   const listeners = new AbortController();
@@ -74,6 +75,8 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   const tray = make('aside', 'koodori-tray');
   tray.setAttribute('aria-label', 'Koodori');
   tray.hidden = true;
+  const grip = button('koodori-grip', 'パネルを動かす', () => {}, { hideLabel: true });
+  grip.title = 'ドラッグで動かす、ダブルクリックで元の位置に戻す';
   const path = make('div', 'koodori-path'), tabs = make('div', 'koodori-tabs'), gallery = make('div', 'koodori-gallery');
   tabs.setAttribute('role', 'radiogroup'); tabs.setAttribute('aria-label', 'きっかけ');
   gallery.setAttribute('role', 'radiogroup'); gallery.setAttribute('aria-label', '動き');
@@ -96,7 +99,8 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   const body = make('div', 'koodori-body'), status = make('p', 'koodori-status');
   body.append(gallery, commit);
   status.setAttribute('role', 'status');
-  tray.append(head, tabs, body, status);
+  tray.append(grip, head, tabs, body, status);
+  const spot = movable(tray, grip, { done: () => { settle(); if (spot.auto()) keepVisible(); }, signal: listeners.signal });
   // Shows where it goes before it is written.
   for (const type of ['pointerenter', 'focus']) applyButton.addEventListener(type, () => { if (reach.length > 1) draw(reach.filter(isRendered).map(el => el.getBoundingClientRect())); });
   for (const type of ['pointerleave', 'blur']) applyButton.addEventListener(type, () => { if (reach.length > 1) draw(); });
@@ -166,8 +170,20 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   }
   function show() {
     tray.hidden = !selection.length; dock.hidden = !tray.hidden;
-    if (tray.hidden) scrollRoom.remove(); else wear();
+    if (tray.hidden) scrollRoom.remove(); else { settle(); wear(); }
     draw();
+  }
+  /** Every trigger gets the height of the one with the most candidates. Changing it must not cover the element, or move the tabs away from the pointer. */
+  function settle() {
+    if (tray.hidden) return;
+    spot.settle();
+    const first = gallery.firstElementChild, { width } = gallery.getBoundingClientRect();
+    if (!first || !width) return;
+    const gap = 8, option = 140 + gap, inner = width - 6 + gap;
+    const beside = Math.max(0, Math.floor((inner - 72 - gap) / option)), perRow = Math.max(1, Math.floor(inner / option));
+    const rows = 1 + Math.max(0, Math.ceil((most - beside) / perRow));
+    gallery.style.setProperty('--koodori-full', `${rows * (first.offsetHeight + gap) - gap + 6}px`);
+    spot.settle();
   }
   function close() { stop(); clearTimeout(filling); staged = null; gallery.replaceChildren(); selection = []; positions.clear(); looks.clear(); trigger = null; status.textContent = ''; if (armed) disarm(); else show(); }
   /** `from` is the innermost element of the path, so that going up to a parent can be undone. */
@@ -181,7 +197,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     if (widen && available().includes(before.trigger)) { trigger = before.trigger; if (optionsFor(trigger).some(({ id }) => id === before.staged)) staged = before.staged; }
     renderTray(); disarm();
     if (!selection.length) return;
-    keepVisible();
+    keepVisible(); showChosen();
     gallery.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
   }
   function dragged(start, end) {
@@ -211,6 +227,8 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   }
   /** Scrolls the page first. Where nothing can scroll, the tray itself moves to the top. */
   function keepVisible() {
+    // A place chosen by hand is not changed.
+    if (!spot.auto()) { draw(); return; }
     tray.removeAttribute('data-top');
     reveal();
     const boxes = selection.map(item => { const target = destination(item, trigger); return (target && isRendered(target) ? target : item).getBoundingClientRect(); });
@@ -285,6 +303,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   function renderTray() {
     stop();
     tray.toggleAttribute('data-many', selection.length > 1);
+    most = Math.max(0, ...available().map(name => optionsFor(name).length));
     renderPath(); renderScope(); renderTabs(); renderGallery();
     orderButton.hidden = selection.length < 2 || !delaysOf(selection, getPreset('reveal-rise'));
     undoButton.disabled = busy || !undoToken;
@@ -383,6 +402,15 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     if (waiting.length) for (const el of targetsOf(options[0])) if (!options[0].group) lookOf(el, trigger);
     fillUntil(waiting, performance.now() + 50);
     stage(staged);
+    showChosen();
+  }
+  /** The chosen candidate can be in a row, or at the end of a row, that is out of sight. */
+  function showChosen() {
+    const chosen = gallery.querySelector('[aria-checked="true"]');
+    if (!chosen) return;
+    const box = chosen.getBoundingClientRect(), view = gallery.getBoundingClientRect();
+    if (box.bottom > view.bottom) gallery.scrollTop += box.top - view.top - 3;
+    if (box.right > view.right) gallery.scrollLeft += box.left - view.left - 3;
   }
   /** Small elements are all there at once. A large section would keep the user waiting, so the candidates come first and the copies follow. */
   function fillUntil(waiting, end) {
@@ -693,7 +721,18 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
 
   on(window, 'focusin', event => { if (armed && !drag && !(event.target instanceof Element && inStudio(event.target))) outlineFocused(); }, { capture: true });
   on(window, 'scroll', () => { if (drag) paintDrag(); else if (!armed) draw(); }, { capture: true });
-  on(window, 'resize', () => { if (!drag && !armed) draw(); });
+  on(window, 'resize', () => { settle(); if (!drag && !armed) draw(); });
+  // A message can still make the tray taller. What was in sight above it stays in sight.
+  const grown = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    const { top, height } = tray.getBoundingClientRect(), before = top + height - tall, was = tall;
+    tall = height;
+    if (!height) return;
+    settle();
+    if (!was || height <= was || !spot.auto() || tray.hasAttribute('data-top')) return;
+    const hidden = selection.some(item => { const { bottom } = (destination(item, trigger) ?? item).getBoundingClientRect(); return bottom <= before && bottom > top; });
+    if (hidden) { reveal(); draw(); }
+  });
+  grown?.observe(tray);
   // An element that is still moving is outlined again where it stops.
   for (const type of ['animationend', 'transitionend']) on(window, type, event => { if (!drag && !armed && selection.length && !(event.target instanceof Element && inStudio(event.target))) draw(); }, { capture: true });
   on(document, 'toggle', event => {
@@ -714,5 +753,5 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   home.observe(document.body, { childList: true, subtree: true });
 
   show();
-  return () => { stop(); listeners.abort(); home.disconnect(); cancelAnimationFrame(frame); scrollRoom.remove(); host.remove(); };
+  return () => { stop(); listeners.abort(); home.disconnect(); grown?.disconnect(); cancelAnimationFrame(frame); scrollRoom.remove(); host.remove(); };
 }

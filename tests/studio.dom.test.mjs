@@ -394,3 +394,42 @@ test('what cannot be written where it is used says where else it goes', t => {
   assert.equal(page.$('.koodori-apply').textContent, '3件から外す');
   assert.match(page.$('.koodori-note').textContent, /^共通部品の中に書いてあるので、ほかの場所の2件からも外れます（1件は今は見えていません）/);
 });
+
+test('the handle moves the tray, pins it to an edge and puts it back', t => {
+  const page = install(t, '<button data-motion-id="a" style="display:block">A</button>');
+  page.$('.koodori-dock').click(); page.pick(page.$('[data-motion-id=a]'));
+  const tray = page.$('.koodori-tray'), grip = page.$('.koodori-grip'), saved = () => page.window.localStorage.getItem('koodori-tray');
+  const chosen = page.document.activeElement;
+  // Every box is 100 × 40 at the top left here, so the middle of the handle is at 50.
+  const move = (x, y) => { page.point(grip, 'pointerdown', 50, 0); page.point(grip, 'pointermove', x, y); page.point(grip, 'pointerup', x, y); };
+  move(52, 1);
+  assert.equal(tray.hasAttribute('data-free'), false);
+  move(400, 300);
+  assert.deepEqual([tray.style.left, tray.style.top, saved()], ['350px', '300px', '{"x":350,"y":300}']);
+  assert.equal(page.document.activeElement, chosen);
+  move(5000, 700);
+  assert.equal(tray.style.left, `${page.window.innerWidth - 112}px`);
+  move(400, 0);
+  assert.deepEqual([tray.hasAttribute('data-top'), tray.hasAttribute('data-free'), tray.style.left, saved()], [true, false, '', '"top"']);
+  move(400, 760);
+  assert.deepEqual([tray.hasAttribute('data-top'), tray.hasAttribute('data-free'), saved()], [false, false, null]);
+  move(400, 300);
+  grip.dispatchEvent(new page.window.MouseEvent('dblclick', { bubbles: true }));
+  assert.deepEqual([tray.hasAttribute('data-free'), saved()], [false, null]);
+  grip.focus(); page.key('ArrowDown');
+  assert.equal(tray.style.top, '24px');
+  grip.click();
+  assert.equal(tray.hasAttribute('data-free'), false);
+});
+
+test('a narrow page has only the top and the bottom for the tray', t => {
+  const page = install(t, '<button data-motion-id="a" style="display:block">A</button>');
+  globalThis.innerWidth = 390;
+  page.$('.koodori-dock').click(); page.pick(page.$('[data-motion-id=a]'));
+  const tray = page.$('.koodori-tray'), grip = page.$('.koodori-grip');
+  const move = y => { page.point(grip, 'pointerdown', 50, 0); page.point(grip, 'pointermove', 50, y); page.point(grip, 'pointerup', 50, y); };
+  move(100);
+  assert.deepEqual([tray.hasAttribute('data-top'), tray.hasAttribute('data-free')], [true, false]);
+  move(700);
+  assert.deepEqual([tray.hasAttribute('data-top'), tray.hasAttribute('data-free')], [false, false]);
+});
