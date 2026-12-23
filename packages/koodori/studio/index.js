@@ -2,7 +2,7 @@ import { belongsTo, getPreset, isMotionClass, motionClass, needsScript, presets,
 import { readClass, withinClass } from '../core/presets.js';
 import { clashOf, coverOf, rulesOf, spills } from './clash.js';
 import { capture, classesFor, lengthOf, miniature, performLive, reducedMotion } from './preview.js';
-import { movable } from './place.js';
+import { placeTray } from './place.js';
 import { blockAround, covers, destination, fits, hasLook, inStudio, isRendered, kind, labelOf, movedBy, peersOf, pick, placeOf, renderedSources, rowOf, SELECTABLE, selectionUnit, sideOf, sourceOf, surroundings, targetFor } from './targets.js';
 
 const ORDER = ['value', 'select', 'toggle', 'open', 'expand', 'notify', 'hover', 'press', 'add', 'reveal', 'scroll'];
@@ -55,7 +55,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   /* ---- state ---- */
   let selection = [], origin = [], positions = new Map(), deepest = null;
   let trigger = null, current = null, staged = null, reverse = false, reach = [];
-  let armed = false, drag = null, frame = 0, most = 0, tall = 0;
+  let armed = false, drag = null, frame = 0, most = 0, tall = 0, small = false;
   let stopLive = null, takeOff = null, undoToken = null, busy = false;
   let looks = new Map(), clashes = new Map(), filling = 0;
   const listeners = new AbortController();
@@ -77,6 +77,8 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   tray.hidden = true;
   const grip = button('koodori-grip', 'パネルを動かす', () => {}, { hideLabel: true });
   grip.title = 'ドラッグで動かす、ダブルクリックで元の位置に戻す';
+  const corner = button('koodori-corner', 'パネルの大きさを変える', () => {}, { hideLabel: true });
+  corner.title = 'ドラッグで大きさを変える、ダブルクリックで元の大きさに戻す';
   const path = make('div', 'koodori-path'), tabs = make('div', 'koodori-tabs'), gallery = make('div', 'koodori-gallery');
   tabs.setAttribute('role', 'radiogroup'); tabs.setAttribute('aria-label', 'きっかけ');
   gallery.setAttribute('role', 'radiogroup'); gallery.setAttribute('aria-label', '動き');
@@ -99,8 +101,15 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   const body = make('div', 'koodori-body'), status = make('p', 'koodori-status');
   body.append(gallery, commit);
   status.setAttribute('role', 'status');
-  tray.append(grip, head, tabs, body, status);
-  const spot = movable(tray, grip, { done: () => { settle(); if (spot.auto()) keepVisible(); }, signal: listeners.signal });
+  tray.append(grip, head, tabs, body, status, corner);
+  const spot = placeTray(tray, {
+    grip, corner, gallery, most: () => most, signal: listeners.signal,
+    done() {
+      // Narrow candidates hold smaller copies.
+      if (small !== spot.narrow()) renderGallery();
+      spot.settle(); showChosen(); keepVisible();
+    },
+  });
   // Shows where it goes before it is written.
   for (const type of ['pointerenter', 'focus']) applyButton.addEventListener(type, () => { if (reach.length > 1) draw(reach.filter(isRendered).map(el => el.getBoundingClientRect())); });
   for (const type of ['pointerleave', 'blur']) applyButton.addEventListener(type, () => { if (reach.length > 1) draw(); });
@@ -170,20 +179,8 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   }
   function show() {
     tray.hidden = !selection.length; dock.hidden = !tray.hidden;
-    if (tray.hidden) scrollRoom.remove(); else { settle(); wear(); }
+    if (tray.hidden) scrollRoom.remove(); else { spot.settle(); wear(); }
     draw();
-  }
-  /** Every trigger gets the height of the one with the most candidates. Changing it must not cover the element, or move the tabs away from the pointer. */
-  function settle() {
-    if (tray.hidden) return;
-    spot.settle();
-    const first = gallery.firstElementChild, { width } = gallery.getBoundingClientRect();
-    if (!first || !width) return;
-    const gap = 8, option = 140 + gap, inner = width - 6 + gap;
-    const beside = Math.max(0, Math.floor((inner - 72 - gap) / option)), perRow = Math.max(1, Math.floor(inner / option));
-    const rows = 1 + Math.max(0, Math.ceil((most - beside) / perRow));
-    gallery.style.setProperty('--koodori-full', `${rows * (first.offsetHeight + gap) - gap + 6}px`);
-    spot.settle();
   }
   function close() { stop(); clearTimeout(filling); staged = null; gallery.replaceChildren(); selection = []; positions.clear(); looks.clear(); trigger = null; status.textContent = ''; if (armed) disarm(); else show(); }
   /** `from` is the innermost element of the path, so that going up to a parent can be undone. */
@@ -371,7 +368,8 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
     none.dataset.option = 'none';
     gallery.append(none);
     // The space inside a candidate, a little smaller than the box itself.
-    const room = window.matchMedia('(max-width: 720px)').matches ? { width: 94, height: 56 } : selection.length > 1 ? { width: 120, height: 100 } : { width: 120, height: 72 };
+    small = spot.narrow();
+    const room = small ? { width: 94, height: 56 } : selection.length > 1 ? { width: 120, height: 100 } : { width: 120, height: 72 };
     clashes = findClashes(options);
     const waiting = [];
     for (const preset of options) {
@@ -721,14 +719,14 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
 
   on(window, 'focusin', event => { if (armed && !drag && !(event.target instanceof Element && inStudio(event.target))) outlineFocused(); }, { capture: true });
   on(window, 'scroll', () => { if (drag) paintDrag(); else if (!armed) draw(); }, { capture: true });
-  on(window, 'resize', () => { settle(); if (!drag && !armed) draw(); });
+  on(window, 'resize', () => { spot.settle(); if (!drag && !armed) draw(); });
   // A message can still make the tray taller. What was in sight above it stays in sight.
   const grown = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
     const { top, height } = tray.getBoundingClientRect(), before = top + height - tall, was = tall;
     tall = height;
     if (!height) return;
-    settle();
-    if (!was || height <= was || !spot.auto() || tray.hasAttribute('data-top')) return;
+    spot.settle();
+    if (!was || spot.held() || height <= was || !spot.auto() || tray.hasAttribute('data-top')) return;
     const hidden = selection.some(item => { const { bottom } = (destination(item, trigger) ?? item).getBoundingClientRect(); return bottom <= before && bottom > top; });
     if (hidden) { reveal(); draw(); }
   });

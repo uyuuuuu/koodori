@@ -400,12 +400,12 @@ test('the handle moves the tray, pins it to an edge and puts it back', t => {
   page.$('.koodori-dock').click(); page.pick(page.$('[data-motion-id=a]'));
   const tray = page.$('.koodori-tray'), grip = page.$('.koodori-grip'), saved = () => page.window.localStorage.getItem('koodori-tray');
   const chosen = page.document.activeElement;
-  // Every box is 100 × 40 at the top left here, so the middle of the handle is at 50.
+  // Every box is 100 × 40 at the top left here, so the middle of the handle is at 50. A floating tray is made 760 wide.
   const move = (x, y) => { page.point(grip, 'pointerdown', 50, 0); page.point(grip, 'pointermove', x, y); page.point(grip, 'pointerup', x, y); };
   move(52, 1);
   assert.equal(tray.hasAttribute('data-free'), false);
   move(400, 300);
-  assert.deepEqual([tray.style.left, tray.style.top, saved()], ['350px', '300px', '{"x":350,"y":300}']);
+  assert.deepEqual([tray.style.left, tray.style.top, saved()], ['20px', '300px', '{"x":20,"y":300}']);
   assert.equal(page.document.activeElement, chosen);
   move(5000, 700);
   assert.equal(tray.style.left, `${page.window.innerWidth - 112}px`);
@@ -432,4 +432,26 @@ test('a narrow page has only the top and the bottom for the tray', t => {
   assert.deepEqual([tray.hasAttribute('data-top'), tray.hasAttribute('data-free')], [true, false]);
   move(700);
   assert.deepEqual([tray.hasAttribute('data-top'), tray.hasAttribute('data-free')], [false, false]);
+});
+
+test('the corner shrinks the candidates to their names, and they still work', async t => {
+  const page = install(t, '<button data-motion-id="a" style="display:block">A</button>');
+  const heights = { 'koodori-gallery': 129, 'koodori-option': 123 };
+  Object.defineProperty(page.window.HTMLElement.prototype, 'offsetHeight', { get() { return heights[this.classList[0]] ?? 0; } });
+  page.$('.koodori-dock').click(); page.pick(page.$('[data-motion-id=a]'));
+  const tray = page.$('.koodori-tray'), corner = page.$('.koodori-corner'), saved = () => page.window.localStorage.getItem('koodori-tray-size');
+  const pull = y => { page.point(corner, 'pointerdown', 0, 0); page.point(corner, 'pointermove', 0, y); page.point(corner, 'pointerup', 0, y); };
+  // At the bottom of the page, the corner is on top: pulling it down makes the tray smaller.
+  pull(30);
+  assert.deepEqual([tray.hasAttribute('data-compact'), saved()], [false, '{"list":123}']);
+  pull(100);
+  assert.deepEqual([tray.hasAttribute('data-compact'), saved()], [true, '{"list":0}']);
+  page.answer();
+  page.option('hover-lift').click(); page.$('.koodori-apply').click();
+  await wait(300);
+  assert.equal(page.sent[0].presetId, 'hover-lift');
+  pull(-200);
+  assert.deepEqual([tray.hasAttribute('data-compact'), tray.hasAttribute('data-wrap')], [false, true]);
+  corner.click();
+  assert.deepEqual([tray.hasAttribute('data-sized'), saved()], [false, null]);
 });

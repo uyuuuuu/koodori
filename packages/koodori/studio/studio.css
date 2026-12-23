@@ -30,11 +30,19 @@
 /* The lowest controls of a fixed panel cannot be scrolled above the tray. */
 .koodori-tray[data-top] { inset-block: 12px auto; }
 /* Moved by its handle. place.js sets where. */
-.koodori-tray[data-free] { inset: auto; width: min(760px, 100vw - 24px); margin: 0; }
+.koodori-tray[data-free] { inset: auto; max-width: none; margin: 0; }
 .koodori-grip { position: absolute; top: 0; left: 50%; width: 120px; height: 20px; padding: 0 !important; translate: -50%; border-radius: 99px; background: none; cursor: grab !important; touch-action: none; }
 .koodori-grip::before { content: ''; display: block; width: 40px; height: 5px; margin: auto; border-radius: 99px; background: var(--koodori-line); }
 .koodori-grip:hover::before { background: var(--koodori-muted); }
 .koodori-grip:active { cursor: grabbing !important; }
+.koodori-tray[data-sized] { max-height: calc(100dvh - 24px); }
+/* On the side that can move: above the candidates at the bottom of the page, below them anywhere else. */
+.koodori-corner { position: absolute; top: 0; right: 0; width: 22px; height: 22px; padding: 0 !important; background: none; cursor: ns-resize !important; touch-action: none; }
+.koodori-corner::before { content: ''; position: absolute; top: 5px; right: 5px; width: 13px; height: 13px; border: solid var(--koodori-line); border-width: 3px 3px 0 0; border-top-right-radius: 14px; }
+.koodori-corner:hover::before { border-color: var(--koodori-muted); }
+.koodori-tray:is([data-top], [data-free]) .koodori-corner { inset: auto 0 0 auto; }
+.koodori-tray:is([data-top], [data-free]) .koodori-corner::before { inset: auto 5px 5px auto; border-width: 0 3px 3px 0; border-radius: 0 0 14px; }
+.koodori-tray[data-free] .koodori-corner { cursor: nwse-resize !important; }
 .koodori-head, .koodori-path, .koodori-actions, .koodori-tabs, .koodori-scope, .koodori-code { display: flex; align-items: center; min-width: 0; }
 .koodori-head { gap: 12px; }
 .koodori-path { gap: 4px; padding-inline-start: 4px; white-space: nowrap; overflow: hidden; }
@@ -107,18 +115,29 @@
 .koodori-marquee { border: 2px solid var(--koodori-ink); border-radius: 6px; background: #cbbcff3d; }
 .koodori-marquee span { position: absolute; top: 6px; left: 6px; padding: 2px 9px; border-radius: 99px; background: var(--koodori-ink); color: #fff; white-space: nowrap; }
 
-/* With room to spare, candidates wrap. The second row is cut off on purpose: it shows that there is more, and leaves the page in sight. */
-@media (min-width: 721px) and (min-height: 820px) {
-  .koodori-gallery { flex-wrap: wrap; align-content: flex-start; min-height: min(var(--koodori-full, 0px), 312px, 22dvh); max-height: min(312px, 22dvh); overflow: hidden auto; }
-  .koodori-tray { max-height: 60dvh; }
-}
-@media (max-width: 720px) {
-  .koodori-tray { inset-inline: 6px; padding: 18px 10px 10px; border-radius: 20px; }
-  .koodori-body { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .koodori-option:not(.koodori-none), .koodori-tray[data-many] .koodori-option:not(.koodori-none) { flex-basis: 118px; grid-template-rows: 68px auto; }
-  .koodori-commit { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; }
-  .koodori-commit .koodori-code { order: -1; min-width: 0; overflow: hidden; }
-  .koodori-crumb:not([aria-current]) { display: none; }
-  .koodori-head { flex-wrap: wrap; }
-  .koodori-note { order: 1; flex-basis: 100%; justify-content: flex-start; }
-}
+/* Candidates wrap where there is room. The last row is cut off on purpose: it shows that there is more. place.js sets the height. */
+.koodori-tray[data-wrap] .koodori-gallery { flex-wrap: wrap; align-content: flex-start; height: var(--koodori-list); overflow: hidden auto; }
+
+/* Pulled down to its smallest, the tray shows only the names. The motion still plays on the page. */
+.koodori-tray[data-compact] .koodori-option { flex: none; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px !important; border-radius: 12px; white-space: nowrap; }
+.koodori-tray[data-compact] .koodori-option > span { margin-inline: 0 !important; }
+.koodori-tray[data-compact] .koodori-preview, .koodori-tray[data-compact] .koodori-code { display: none !important; }
+.koodori-tray[data-compact] :is(.koodori-applied, .koodori-clash) { position: static; width: 16px; height: 16px; }
+.koodori-tray[data-compact] .koodori-body { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.koodori-tray[data-compact] .koodori-commit { grid-template-columns: auto; min-width: 0; }
+.koodori-tray[data-compact] .koodori-apply { min-width: 96px; height: 40px; }
+
+.koodori-tray[data-narrow] { padding: 18px 10px 10px; border-radius: 20px; }
+.koodori-tray[data-narrow] .koodori-body { gap: 10px; }
+.koodori-tray[data-narrow]:not([data-compact]) .koodori-body { grid-template-columns: minmax(0, 1fr); }
+.koodori-tray[data-narrow]:not([data-compact]) .koodori-option:not(.koodori-none) { flex-basis: 118px; grid-template-rows: 68px auto; }
+.koodori-tray[data-narrow]:not([data-compact]) .koodori-commit { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; }
+.koodori-tray[data-narrow] .koodori-commit .koodori-code { order: -1; min-width: 0; overflow: hidden; }
+.koodori-tray[data-narrow] .koodori-crumb:not([aria-current]) { display: none; }
+.koodori-tray[data-narrow] .koodori-head { flex-wrap: wrap; }
+/* With the choice of how many, the name alone keeps the buttons on the same line. */
+.koodori-tray[data-narrow] .koodori-path:has(+ .koodori-scope:not([hidden])) { flex: 1 1 40px; }
+.koodori-tray[data-narrow] .koodori-path:has(+ .koodori-scope:not([hidden])) .koodori-crumb { display: none; }
+.koodori-tray[data-narrow] .koodori-head { gap: 8px; }
+.koodori-tray[data-narrow] .koodori-note { order: 1; flex-basis: 100%; justify-content: flex-start; }
+@media (max-width: 720px) { .koodori-tray { inset-inline: 6px; } }
