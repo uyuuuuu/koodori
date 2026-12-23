@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" role="img" aria-labelledby="title">
+  <title id="title">Koodori</title>
+  <rect width="144" height="144" rx="32" fill="#2B2640"/>
+  <g fill="#CBBCFF" fill-rule="evenodd" transform="translate(-63 13)">
+    <path transform="translate(76 48) rotate(13 27 27)" d="M27-1C43-1 55 11 55 27C55 43 43 55 27 55C11 55-1 43-1 27C-1 11 11-1 27-1ZM27 16C20 16 16 21 16 27C16 34 20 38 27 38C34 38 38 34 38 27C38 21 34 16 27 16Z" />
+    <path transform="translate(135 21) rotate(-21 29 26)" d="M29 0C46 0 59 11 59 26C59 41 46 52 29 52C12 52 0 41 0 26C0 11 12 0 29 0ZM29 16C22 16 17 20 17 26C17 33 22 36 29 36C37 36 42 33 42 26C42 20 37 16 29 16Z" />
+  </g>
+</svg>

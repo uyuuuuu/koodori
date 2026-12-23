@@ -1,4 +1,6 @@
-# Koodori
+<h1 align="center">
+  <img src="docs/brand/koodori-readme.svg" alt="Koodori" width="560">
+</h1>
 
 自分のページの要素を選ぶと、その要素に合う動きを実物で見比べられ、選んだものがTailwindのクラスとしてソースに書かれる開発者向けのツールです。名前は「小躍り」から付けました。
 
