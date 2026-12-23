@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { belongsTo, getPreset, isMotionClass, motionClass, needsScript, presets, recommend, triggers } from '../packages/koodori/core/index.js';
 
-const file = name => readFile(new URL(`../packages/koodori/${name}`, import.meta.url), 'utf8');
+// Git on Windows can check the files out with CRLF.
+const file = async name => (await readFile(new URL(`../packages/koodori/${name}`, import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
 
 test('every preset has one trigger, a class and a rule in the CSS', async () => {
   const css = await file('motions.css');
