@@ -111,7 +111,7 @@ export function Menu<T extends string>({ label, options, value, onChange, classN
       >
         {(Object.keys(options) as T[]).map(key => (
           <button key={key} type="button" role="menuitemradio" aria-checked={key === value} tabIndex={-1} onClick={() => { onChange(key); list.current?.hidePopover(); }} className="group/item flex h-10 w-full items-center gap-3 rounded-md px-2.5 text-left hover:bg-wash focus-visible:bg-wash max-sm:h-11">
-            <Icon name="check" size={16} className="invisible text-accent group-aria-checked/item:visible" />{options[key]}
+            <Icon name="check" size={16} className="invisible relative -top-px text-accent group-aria-checked/item:visible" />{options[key]}
           </button>
         ))}
       </div>

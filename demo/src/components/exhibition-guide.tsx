@@ -79,7 +79,7 @@ export function ExhibitionGuide() {
           <span className="grid size-[22px] place-items-center">
             {saved.size > 0
               ? <span data-motion-type="badge" className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-accent px-1 text-[13px] leading-none font-medium text-white tabular-nums">{saved.size}</span>
-              : <Icon name="heart" />}
+              : <Icon name="heart" className="relative top-px" />}
           </span>
         </Button>
         </div>
