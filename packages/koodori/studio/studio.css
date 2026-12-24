@@ -58,8 +58,7 @@
 .koodori-crumb { padding: 3px 9px !important; border-radius: 99px; background: var(--koodori-soft); font-size: 12px !important; }
 .koodori-crumb:hover { background: var(--koodori-line); }
 .koodori-crumb[aria-current] { background: var(--koodori-ink); color: #fff !important; }
-/* Beside the name, so the candidates stay under the pointer when it appears. */
-.koodori-note { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 1; min-width: 0; line-height: 1.3; }
+.koodori-note { display: flex; align-items: center; gap: 6px; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
 .koodori-note > svg, .koodori-clash svg { width: 14px; height: 14px; stroke-width: 3; }
 .koodori-note > svg { width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--koodori-bad); color: #fff; }
 .koodori-note:is([data-level='replaces'], [data-level='info']) > svg { background: var(--koodori-muted); }
@@ -152,5 +151,4 @@
 .koodori-tray[data-narrow] .koodori-actions .koodori-icon { width: 32px; }
 /* A phone has no second window to put beside the page. */
 @media (hover: none) { .koodori-out { display: none !important; } }
-.koodori-tray[data-narrow] .koodori-note { order: 1; flex-basis: 100%; justify-content: flex-start; }
 @media (max-width: 720px) { .koodori-tray { inset-inline: 6px; } }

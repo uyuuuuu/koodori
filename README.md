@@ -111,7 +111,7 @@ npm install
 npm run dev
 ```
 
-開発サーバーの URL は [http://127.0.0.1:4173](http://127.0.0.1:4173) です。Turbopack を使う場合は `npm run dev:turbo` を実行します。デモの構成と素材の出典は [よりみちの README](demo/README.md) を参照してください。
+開発サーバーの URL は [http://127.0.0.1:4173](http://127.0.0.1:4173) です。Turbopack を使う場合は `npm run dev:turbo` を実行します。Studio の検証例と素材の出典は [よりみちの README](demo/README.md) を参照してください。
 
 ## 開発
 

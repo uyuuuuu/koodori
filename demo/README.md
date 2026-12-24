@@ -15,7 +15,7 @@ npm run dev
 
 ## Studio の検証
 
-初期状態の UI には Koodori の `anim-*` クラスが付いていません。Studio でプリセットを選択・適用すると、`demo/src` 配下の JSX に変更が反映されます。操作方法は [Studio の利用手順](../README.md#studio)、対象コンポーネントと状態属性は [デモの仕様](../docs/demo/README.md) を参照してください。
+初期状態の UI には Koodori の `anim-*` クラスが付いていません。Studio でプリセットを選択・適用すると、`demo/src` 配下の JSX に変更が反映されます。保存ボタンでオン・オフ、並び順メニューで開閉、よくある質問で折りたたみを確認できます。操作方法は [Studio の利用手順](../README.md#studio) を参照してください。
 
 ## 画像とフォント
 

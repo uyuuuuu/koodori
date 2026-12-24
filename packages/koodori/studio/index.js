@@ -95,7 +95,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   actions.append(orderButton, pickButton, undoButton, outButton, closeButton);
   const scope = make('div', 'koodori-scope');
   scope.setAttribute('role', 'radiogroup'); scope.setAttribute('aria-label', '選ぶ範囲');
-  head.append(path, scope, note, actions);
+  head.append(path, scope, actions);
   const applyButton = button('koodori-apply', '適用', () => apply());
   const code = make('code'), copyButton = button('koodori-icon', 'クラス名をコピー', () => copyClass(), { icon: 'copy', hideLabel: true });
   const codeRow = make('div', 'koodori-code'), commit = make('div', 'koodori-commit');
@@ -103,7 +103,7 @@ export function mountStudio({ endpoint = '/__koodori', selector = SELECTABLE, so
   const body = make('div', 'koodori-body'), status = make('p', 'koodori-status');
   body.append(gallery, commit);
   status.setAttribute('role', 'status');
-  tray.append(grip, head, tabs, body, status, corner);
+  tray.append(grip, head, note, tabs, body, status, corner);
   const spot = placeTray(tray, {
     grip, corner, gallery, most: () => most, signal: listeners.signal,
     done() {
