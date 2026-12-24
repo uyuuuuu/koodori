@@ -1,6 +1,6 @@
 {
   "name": "koodori",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Pick UI motion on your own page and write it to the source as Tailwind classes.",
   "license": "MIT",
