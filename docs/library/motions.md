@@ -1,12 +1,10 @@
-# 動きの仕様
+# アニメーション仕様
 
-クラスは`anim-{きっかけ}-{名前}`。1つの要素に、きっかけごとに1つまで付けられる。
+プリセットのクラス名は `anim-{trigger}-{preset}` です。一つの要素に、トリガーごとに一つのプリセットを指定できます。
 
-接頭辞を`ma-`から変えた理由：Tailwindの`m-auto`や`ml-4`と並ぶと余白に見える。Vuetifyでは`ma-4`が実際に余白の指定。`motion-`は`tailwindcss-motion`と重なる。
+## プリセット一覧
 
-## 一覧
-
-| きっかけ | クラス | 名前 | 動き | ms |
+| トリガー | クラス | Studio の表示名 | 挙動 | 時間（ms） |
 |---|---|---|---|---:|
 | ホバー | `anim-hover-lift` | 浮く | 2px上がる | 180 |
 | | `anim-hover-grow` | 拡大 | 1.03倍 | 200 |
@@ -84,139 +82,102 @@
 | | `anim-scroll-drift` | 画像がずれて動く | 枠の中の画像が、ページより遅く動く | 同上 |
 | | `anim-scroll-leave` | 離れるときにフェード | 上へ出ていく間に薄くなる | 同上 |
 
-時間の決め方：操作の反応は300ms以下を基本にする。閉じる方は開く方より短くする。主なUIライブラリの値（スイッチ150〜300、モーダル200〜500、閉じる方が短い）の範囲に入れた。
+操作への反応は 300 ms 以下を基本とし、開閉プリセットでは閉じるアニメーションを短く設定しています。
 
-ラベルの付け方：同じ動きには、きっかけが違っても同じ言葉を使う。動いた結果どう見えるかを短く書き、たとえや感想は書かない。
+## 状態の判定
 
-### 外したもの
-
-- `hover-shine`：全体が明るくなるだけで名前と合わず、650msと長い。装飾が目的で、操作の意味を伝えない。
-- `reveal-rotate`：文字やカードが傾いて出るので、内容を読み始めるのが遅れる。
-
-## 印の読み方
-
-| 状態 | 見る印 |
+| 状態 | セレクター・属性・DOM の変化 |
 |---|---|
 | オン | `:checked`、`aria-pressed`、`aria-checked`、`data-state="checked"`または`"on"` |
 | 選択中 | `aria-selected`、`aria-current`、`aria-checked`、`aria-pressed`、`:checked`、`data-state="active"`または`"on"` |
 | 開いている | `dialog[open]`、`:popover-open`、`details[open]`、`data-state="open"` |
-| 出てきた | `hidden`が外れた、または要素が追加された |
+| 表示 | `hidden` 属性の削除、または DOM への要素追加 |
 | 入力の誤り | `aria-invalid="true"` |
 
-## 仕組み
+## CSS での再生
 
-CSSだけで動くもの：hover（follow、magnetを除く）、press-squish、press-sink、press-thumb、toggle-smooth、toggle-spring、open、expand、scroll、notify-fade、notify-rise、notify-slide、notify-pop。
+CSS だけで動作するのは `hover` 系（`follow` と `magnet` を除く）、`press-squish`、`press-sink`、`press-thumb`、`toggle-smooth`、`toggle-spring`、`open` 系、`expand` 系、`scroll` 系、`notify-fade`、`notify-rise`、`notify-slide`、`notify-pop` です。
 
-- 開くときは`@starting-style`、閉じるときは`display`と`overlay`の`allow-discrete`を使う。`close()`した直後でも、終わりまで見える。
-- `data-state`の部品はキーフレームで動かす。Radixは閉じるアニメーションの終わりを待ってから消す。
-- 開閉は`::details-content`と`interpolate-size`を使う。使えないブラウザでは、動かずに開く。
+- 開くときは `@starting-style`、閉じるときは `display` と `overlay` に対する `allow-discrete` を使用します。`close()` の実行後もトランジションの終了まで表示を保ちます。
+- `data-state` の開閉はキーフレームで再生します。Radix は閉じるアニメーションが終わるまで要素を保持します。
+- `details` の折りたたみには `::details-content` と `interpolate-size` を使用します。非対応ブラウザでは即時に開閉します。
 
-`setupMotion()`が受け持つもの：
+## JavaScript ランタイム
 
-| 動き | すること |
+| プリセット | `setupMotion()` の処理 |
 |---|---|
-| reveal | `data-anim-seen`を、待っている間は`wait`、画面に入ったら`run`、終わったら`done`にする。画面の下へ完全に外れたら、次に備えて戻す |
-| press-pop、press-ripple、toggle-pop、toggle-burst、toggle-turn、toggle-melt、toggle-draw、bump、roll、shake | 変わった瞬間だけ`data-anim-run`を付け、終わったら外す |
-| hover-follow、hover-magnet | カーソルの位置を`--anim-px`、`--anim-py`に書く。マウスのときだけ |
-| value | 値が変わる前の位置を覚え、つまみのずれを`--anim-thumb-x`に書く |
-| add | 並びに足された要素に`data-anim-run`を付ける |
-| select | 前の項目の見た目を写した要素を置き、次の位置まで動かして消す |
+| `reveal` | `data-anim-seen` を待機中は `wait`、進入時は `run`、完了時は `done` に設定。ビューポートの下へ完全に出た時点で待機状態に戻す |
+| `press-pop`、`press-ripple`、`toggle-pop`、`toggle-burst`、`toggle-turn`、`toggle-melt`、`toggle-draw`、`bump`、`roll`、`shake` | 状態変化時に `data-anim-run` を付与し、再生後に削除 |
+| `hover-follow`、`hover-magnet` | マウスポインターの位置を `--anim-px` と `--anim-py` に反映 |
+| `value` | 変更前のつまみの位置を記録し、オフセットを `--anim-thumb-x` に反映 |
+| `add` | グループに追加された要素に `data-anim-run` を付与 |
+| `select` | 選択前のインジケーターを一時要素に複製し、移動後に削除 |
 
-- ページ全体を調べるのは最初の1回だけ。そのあとは、クラスが変わった要素と、足されたり外れたりした部分だけを見る。動きと関係のない更新が多いページでも、重くしないため。
-- 変化した瞬間にだけ動かす。ページを開いたときや、絞り込みで再表示したときは動かさない。
-- クラスではなく`data-anim-*`属性を使う。Reactは自分が知らない属性に触れないので、描き直しで消えない。
-- JSが動かなくても、内容は最初から見える。
-- 動きを減らす設定では、どれも動かさずに結果だけを見せる。
+初期化時にページ全体を走査し、以降はクラスの変更と要素の追加・削除があった範囲を確認します。状態変化をトリガーとするプリセットは変化時に再生します。ランタイムの状態は `data-anim-*` 属性で管理し、既存の `className` はそのまま使用します。
 
-### 「表示」の動きを何度再生するか
+`reveal` は対象がビューポートの下から進入するたびに再生します。初回だけ再生する場合は `anim-once` を指定します。JavaScript が読み込まれない場合もコンテンツは表示されます。再生は `prefers-reduced-motion` に従います。
 
-| 案 | 良い点 | 困る点 |
+## ユーティリティと CSS 変数
+
+- 再生時間とイージングには Tailwind CSS の `duration-*` と `ease-*` を指定します。閉じるときの時間は `--anim-out` で指定できます。
+- 移動量、拡大率、角度などは `--anim-lift`、`--anim-grow`、`--anim-sink`、`--anim-nudge`、`--anim-tilt`、`--anim-zoom`、`--anim-rise`、`--anim-slide`、`--anim-bump`、`--anim-shake` で調整できます。
+- `anim-from-top`、`anim-from-right`、`anim-from-bottom`、`anim-from-left` は、`open-slide` と `notify-slide` の進入方向、または `open-scale` と `notify-pop` の拡大起点を指定します。Studio は開くボタンの位置または最寄りの画面端に基づいて指定します。
+- 順次再生では親に `anim-stagger` または `anim-stagger-reverse` を指定するか、各要素に `anim-delay-0` から `anim-delay-7` を指定します。遅延は 1 段階につき 60 ms です。
+- アイコン用プリセットの既定の対象は子孫の `svg` です。別の要素を対象にする場合は `data-anim-part` を付けます。
+
+### 要素の追加
+
+既存グループに追加された要素を再生対象とし、複数件の同時追加は 1 件につき 50 ms ずつ遅延させます。初期描画、グループ全体の再作成、要素の削除は対象外です。
+
+### 合成時の描画
+
+拡大・回転などの終了時に文字がずれて見えるのを抑えるため、対象のスタイルに `will-change` を指定し、停止時も同じ描画方式を維持します。対象は大きさ、角度、奥行きを変えるプリセットと、変化後の状態を保持するホバー・押下です。画像のフェードにも適用します。
+
+`will-change` はスタッキングコンテキストや文字のエッジの描画に影響する場合があります。固定位置の基準が変わるため、`position: fixed` の子孫を持つ要素への指定は対象外です。
+
+### スライダーの値の変更
+
+`<input type="range">` の値は即時に更新し、つまみの表示位置を変更前の位置からアニメーションさせます。
+
+- `::-webkit-slider-thumb` と `::-moz-range-thumb` の `translate` を更新します。標準のつまみとカスタムスタイルの両方が対象です。
+- トラックの塗りを `style={{ '--at': '30%' }}` のような CSS 変数で指定している場合は、値に連動して変わる変数も同じ速度で更新します。ブラウザ標準のトラックではつまみだけが移動します。
+- ドラッグ時の移動が 6 px 未満の場合、つまみは即時に追従します。`step` が大きいスライダーでは段階間の移動を補間します。
+- 対象は横向きのスライダーです。
+
+### グループに適用するホバー
+
+`hover-dim` と `hover-wave` は 3 要素以上のグループに適用します。Studio でグループ内の要素を選択すると候補に表示され、適用時は親要素にクラスを書き込みます。各要素には個別のホバープリセットを指定できます。
+
+### スクロールとビューポートへの進入
+
+「表示」はビューポートに入った時点から時間で進行します。「スクロール連動」は CSS の `view()` タイムラインを使用し、スクロール位置に応じて進行します。「追加」も含め、同じ `animation` プロパティを使用するため、1 要素につきいずれか 1 系統を指定します。
+
+- 進入時のプリセットは要素が完全に表示された時点で再生を完了します。ビューポートから離れるプリセットは上端から出るときに再生します。
+- 画像のフレームをスクロールコンテナにしないため、`overflow: clip` を使用し、フレーム自身のタイムラインを参照します。
+- スクロール駆動アニメーションに対応しないブラウザでは、コンテンツを初期状態から表示します。
+- スクロールできないモーダル、`position: fixed` の内側、`overflow: hidden` の内側では、Studio はスクロール連動の候補を表示しません。「下からフェード」と「拡大」は対象が最初から完全に見えている場合、「離れるときにフェード」は対象が上端から離れない場合も候補から除外します。
+
+## CSS の競合
+
+本番用 CSS を Chromium で検証した結果です。
+
+| 既存クラス | 追加するクラス | 結果 |
 |---|---|---|
-| 最初の1回だけ | 読み返すときに邪魔にならない | 見逃すと、もう見られない |
-| 画面に入るたび | 何度でも見られる | 上へ戻るときも内容が消えて現れ、読みにくい |
-| **下から入るたび（採用）** | 上へ戻って読むときは動かず、もう一度下へ進むと再生する | 1回だけにしたい場所には指定が要る |
+| `transition-colors duration-300` | `anim-hover-lift` | 両方を適用。再生時間は `duration-300` に従う |
+| `hover:scale-105` | `anim-hover-lift` | 対象のプロパティが異なるため併用可能 |
+| `animate-pulse` | `anim-reveal-rise` | 進入時に `anim-reveal-rise` を適用し、終了後に `animate-pulse` を再開 |
+| `hover:-translate-y-1` | `anim-hover-lift` | 既存の変換が優先され、4 px 上へ移動 |
+| `hover:rotate-6` | `anim-hover-tilt` | 既存の回転が優先 |
+| `active:scale-90` | `anim-press-squish` | 既存の拡大率が優先 |
+| `hover:underline` | `anim-hover-underline` | 下線を 2 本表示 |
 
-1回だけにしたい要素には`anim-once`を足す。
+競合するクラスを併記すると、本番の HTML と CSS に両方が残ります。Studio の「入れ替える」で対象の既存クラスを削除できます。検出条件は [Studio の競合検査](studio.md#css-の競合検査) を参照してください。
 
-## 変更できる値
-
-- 時間と緩急：Tailwindの`duration-*`と`ease-*`。閉じる方は`--anim-out`。
-- 量：`--anim-lift`、`--anim-grow`、`--anim-sink`、`--anim-nudge`、`--anim-tilt`、`--anim-zoom`、`--anim-rise`、`--anim-slide`、`--anim-bump`、`--anim-shake`。
-- 方向：`anim-from-top`、`anim-from-right`、`anim-from-bottom`、`anim-from-left`。`open-slide`と`notify-slide`では出てくる側、`open-scale`と`notify-pop`では広がる起点になる。Studioは、開くボタンの位置か、近い画面の端を見て自動で付ける。
-- 順番：`anim-stagger`、`anim-stagger-reverse`を親に、または`anim-delay-0`〜`7`を各要素に。1つ60ms。
-- 動かす部分：アイコンを動かすクラスは、中の`svg`を対象にする。別の要素にしたいときは`data-anim-part`を付ける。
-
-### 「追加」の動き
-
-- ページを開いたときは動かない。開いたあとに、今ある並びへ足されたものだけが動く。一度に何個も足されたら、1つ50msずつ遅らせる。
-- 並びごと作り直されたとき（表示の切り替えなど）は動かない。
-- 消えるときの動きは扱わない。Reactは要素をすぐ外すので、クラスだけでは残しておけない。
-
-### 終わった瞬間のずれを出さない
-
-拡大や回転が動いている間、ブラウザは要素を1枚の画像として動かし、終わると文字を描き直す。中央寄せのボタンのように位置が小数の要素では、描き直したときに文字が横へずれて見える。
-
-| 案 | 良い点 | 困る点 |
-|---|---|---|
-| 動いている間だけ、小数分を打ち消す | 止まっているときは何も変えない | JSが要る。中の文字の位置まではそろわない |
-| **`will-change`をいつも付け、止まっていても同じ描き方にする（採用）** | CSSだけで済み、ずれが0になる | 重なりの単位が1つ増える。画面の拡大率が100%のときは、文字の縁の描き方がわずかに変わる |
-
-- 付けるのは、大きさ、角度、奥行きを変える動きと、動いた先で止まるホバーとプッシュ。表示のときの移動、フェード、ぼかしではずれない（画像だけはフェードでも細部が変わるので付ける）。
-- `position: fixed`の要素を中に持つものには使わない。基準が画面からその要素に変わるため。
-
-### スライダーの「値の変更」
-
-`<input type="range">`は、線の途中を押すと値が飛び、つまみも一瞬で移る。飛んだ距離を見せると、どこから変わったかが分かる。
-
-| 案 | 良い点 | 困る点 |
-|---|---|---|
-| `value`を少しずつ変える | 塗りも一緒に動く | 動いている間に送信やドラッグをすると、途中の値がページに渡る |
-| `div`で作り直す | 自由に描ける | キーボードや読み上げを全部作り直すことになる |
-| **値はすぐ変え、つまみの見た目だけ前の位置からずらして戻す（採用）** | ページに渡る値はいつも正しい | JSが要る |
-
-- つまみは`::-webkit-slider-thumb`と`::-moz-range-thumb`の`translate`でずらす。ブラウザ標準の見た目でも、自分で描いたつまみでも効く。
-- 塗りを`style={{ '--at': '30%' }}`のような変数で描いているときは、値と一緒に変わった変数を見つけて、同じ速さで動かす。
-- ブラウザ標準の塗りは動かせないので、つまみだけが後から追いつく。
-- ドラッグでは、指に遅れて見えないように、6px未満の動きはそのまま追う。段の大きいスライダーでは、段と段の間が滑る。
-- 縦向きのスライダーには使わない。
-
-### 並びの親に付く動き
-
-`hover-dim`と`hover-wave`は、1つの要素ではなく並び全体の動き。3つ以上並ぶ要素のどれかを選ぶと候補に出て、クラスは親に書く。並びの中のそれぞれには、ほかのホバーも付けられる。
-
-### 「表示」と「スクロール連動」の違い
-
-「表示」は画面に入ったときに時間で再生する。「スクロール連動」はスクロールした量だけ進み、止めれば止まる。JSは使わず、`view()`のタイムラインで動かす。「追加」も含めて同じ`animation`を使うので、1つの要素にはどれか1つだけ付ける。
-
-- 画面に入りきった時点で必ず終わる。ページの一番下にある要素が、薄いまま残らないようにするため。
-- 画像の枠に`overflow: hidden`があると、枠がスクロールする箱として扱われて止まる。枠自身のタイムラインを使い、枠を`overflow: clip`にする。
-- 使えないブラウザでは、動かずに最初から見える。
-- 位置が動かないものには使えない。次の場所では、Studioは候補に出さない。
-  - スクロールする余地のないモーダルの中、`position: fixed`の中、`overflow: hidden`の箱の中
-  - 最初から画面に入りきっているもの（「下からフェード」と「拡大」）、上へ出ていかないもの（「離れるときにフェード」）
-
-## 競合
-
-
-Studioは、頼まれない限り`anim-`以外のクラスを消さない。元からあるTailwindの動きと重なったときの結果は次のとおり（本番用に組み立てたCSSをChromiumで測った）。
-
-| 元からあるクラス | 足した動き | 結果 |
-|---|---|---|
-| `transition-colors duration-300` | `anim-hover-lift` | 両方動く。時間は`duration-300`に従う |
-| `hover:scale-105` | `anim-hover-lift` | 両方動く。変える値が違うため |
-| `animate-pulse` | `anim-reveal-rise` | 出るときだけ`anim-`が動き、終わると`animate-pulse`に戻る |
-| `hover:-translate-y-1` | `anim-hover-lift` | **Tailwindが勝つ**。4px浮き、`anim-`の2pxは出ない |
-| `hover:rotate-6` | `anim-hover-tilt` | **Tailwindが勝つ** |
-| `active:scale-90` | `anim-press-squish` | **Tailwindが勝つ** |
-| `hover:underline` | `anim-hover-underline` | 線が2本出る |
-
-同じ値を変えるクラスが2つあるときは、本番のHTMLとCSSにも両方が残る。余分は数十〜数百バイトで動作は壊れないが、要らない方は手で消すか、Studioの「入れ替える」で消す。Studioは候補に印を付けて知らせる（[studio.md](studio.md)の「効かない動きを知らせる」）。
-
-- `translate`、`scale`はTailwindの値に足す。中央寄せの要素でも位置がずれない。
-- `hover-underline`、`hover-fill`、`press-ripple`は要素の背景に描く。押したときの波紋は、下線や色の上に重ねる。背景に画像やグラデーションがある要素には、Studioは出さない。線の高さは`--anim-underline-y`で変えられる。
-- 同じ要素でopenとreveal、openとnotifyは併用しない。Studioは同時に出さない。
-- `transition-none`を付けた要素は動かさない。
+- `translate` と `scale` は Tailwind CSS の既存値を基準に変化させます。
+- `hover-underline`、`hover-fill`、`press-ripple` は背景に描画します。波紋は下線や色の上に重ねます。背景画像やグラデーションのある要素では候補から除外します。下線の高さは `--anim-underline-y` を使用します。
+- 同じ要素で `open` と `reveal`、または `open` と `notify` を併用する構成は対象外です。
+- `transition-none` を指定した要素では再生を無効にします。
 
 ## 対応ブラウザ
 
-Chromiumで確認する。Safari、Firefoxで足りない機能（`interpolate-size`など）は、動かずに切り替わる形になる。
+Chromium で検証しています。`interpolate-size` などの必要な CSS 機能が利用できない場合、該当するアニメーションを省略して状態を切り替えます。

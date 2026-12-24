@@ -1,16 +1,13 @@
-# Koodoriの文書
+# Koodori ドキュメント
 
-アニメーション集は多いが、自分のUIに合う動きを名前やコードから探し、実装に移すまでに見本と実物を行き来する。Koodoriは、選ぶ、比べる、確かめる、書くを、すべて自分のページの上で行う。
-
-| 文書 | 書いてあること |
+| 資料 | 内容 |
 |---|---|
-| [library/setup.md](library/setup.md) | 導入、本番への影響、パッケージの形 |
-| [library/motions.md](library/motions.md) | 動きの一覧、クラス、値 |
-| [library/studio.md](library/studio.md) | 選ぶ画面（Studio）の操作 |
-| [library/source.md](library/source.md) | ソースへの書き込み |
-| [library/README.md](library/README.md) | ライブラリの考え方、範囲、今の限界 |
-| [demo/](demo/README.md) | デモ「よりみち」の画面、部品の挙動、データ |
+| [導入ガイド](library/setup.md) | Next.js の設定、エントリーポイント、本番ビルド |
+| [アニメーション仕様](library/motions.md) | プリセット、トリガー、ユーティリティ、CSS 変数 |
+| [Studio](library/studio.md) | 要素選択、プレビュー、適用、パネル操作 |
+| [ソース編集](library/source.md) | JSX の編集対象、クラスの更新規則、取り消し |
+| [ライブラリの設計](library/README.md) | 設計方針、対応範囲、既知の制約 |
+| [デモアプリケーション「よりみち」](demo/README.md) | 検証対象の UI、画面構成、データと状態 |
+| [ロゴ素材](brand/README.md) | ワードマーク、アイコン、配色別のファイル |
 
-文中では`Koodori`、パッケージ名とパスでは`koodori`と書く。動きのクラスは`anim-`、Studio自身のクラスと属性は`koodori-`で始める。`anim-`は短く、クラス名だけで動きだと分かる。
-
-設計とコードが食い違ったら、まずコードを確かめ、正しい方に文書を直す。
+パッケージ名とインポートパスは `koodori`、アニメーションユーティリティの接頭辞は `anim-` です。Studio のクラスと属性には `koodori-` を使用します。

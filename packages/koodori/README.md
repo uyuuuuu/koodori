@@ -1,57 +1,76 @@
 # koodori
 
-**Koodori** (koh-oh-doh-ree, 小躍り) means "a little dance of joy" in Japanese.
+Koodori は Tailwind CSS v4 向けの UI アニメーションライブラリです。Next.js の開発サーバーで Studio を有効にすると、対象要素上でのプレビューと JSX の `className` への書き込みができます。
 
-自分のページの上で動きを選び、Tailwindのクラスとしてソースに書くツール。
+## インストール
 
-```powershell
+```sh
 npm install -D koodori
 ```
 
-そのあと、3か所に書き足す。
+## Next.js App Router での設定
 
 ```css
+/* src/app/globals.css */
 @import 'tailwindcss';
 @import 'koodori';
 ```
 
+`withKoodori` は開発サーバーの起動時に読み込みます。`sources` には、編集対象のディレクトリをプロジェクトルートからの相対パスで指定します。
+
 ```js
-// next.config.mjs。開発のときだけ読むので、-Dで入れても本番で困らない
-const config = { /* 今の設定 */ };
+// next.config.mjs
+const nextConfig = {};
+
 export default async (phase, context) => {
-  if (phase !== 'phase-development-server') return config;
+  if (phase !== 'phase-development-server') return nextConfig;
+
   const { withKoodori } = await import('koodori/next');
-  return withKoodori(config, { sources: ['src'] })(phase, context);
+  return withKoodori(nextConfig, { sources: ['src'] })(phase, context);
 };
 ```
 
+ルートレイアウトの `<body>` 内に `<Koodori />` を配置します。
+
 ```tsx
+// src/app/layout.tsx
+import type { ReactNode } from 'react';
 import { Koodori } from 'koodori/react';
-<body>{children}<Koodori /></body>
+import './globals.css';
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="ja">
+      <body>
+        {children}
+        <Koodori />
+      </body>
+    </html>
+  );
+}
 ```
 
-クラスを手で書いても動く。
+`next dev` で起動し、Studio の「要素を選択」からプリセットをプレビュー・適用できます。`anim-*` ユーティリティを JSX に直接記述することもできます。
 
 ```tsx
-<div role="tablist" className="anim-select-slide">…</div>
-<dialog className="anim-open-slide anim-from-right duration-400">…</dialog>
+<button className="anim-hover-lift">詳細</button>
 ```
 
-Studioと書き込み口は`next dev`のときだけ動く。
+Studio とソース編集 API は開発サーバーでのみ有効です。`<Koodori />` は本番環境でアニメーションランタイムを初期化します。
 
-## 要るもの
+## エントリーポイントと依存関係
 
-| 使うもの | 要るもの |
+| エントリーポイント | 必要な依存関係 |
 |---|---|
-| `koodori/motions.css`、`setupMotion()` | なし |
-| `koodori`（Tailwind用のCSS） | Tailwind CSS 4.1以上 |
-| `koodori/react` | React 19以上 |
-| `koodori/next`（Studioと書き込み） | 上のすべてと、Next.js 15.3以上、TypeScript 5以上 |
+| `koodori/motions.css`、`koodori` の `setupMotion()` | なし |
+| `koodori`（Tailwind CSS からのインポート） | Tailwind CSS 4.1 以上 |
+| `koodori/react` | React 19 以上 |
+| `koodori/next` を使う Studio 構成 | Next.js 15.3 以上、React 19 以上、Tailwind CSS 4.1 以上、TypeScript 5 以上 |
 
-確かめたのは、Next.js 15.5.31（WebpackとTurbopack）、React 19.1、Tailwind CSS 4.1.6、Chrome 159。Next.js 16、Safari、Firefox、スマホの実機ではまだ確かめていない。
+検証環境は Next.js 15.5.31（Webpack / Turbopack）、React 19.1、Tailwind CSS 4.1.6、Chrome 159 です。Next.js 16、Safari、Firefox、モバイル実機は未検証です。
 
-使い方、動きの一覧、今の限界は[GitHubのREADME](https://github.com/uyuuuuu/koodori#readme)にある。
+Studio の操作と本番ビルドの詳細は [GitHub の README](https://github.com/uyuuuuu/koodori#readme)、ユーティリティの一覧は [アニメーション仕様](https://github.com/uyuuuuu/koodori/blob/main/docs/library/motions.md) を参照してください。
 
 ## ライセンス
 
-[MIT License](LICENSE)。Studioの書体（M PLUS Rounded 1c）だけは[SIL Open Font License](studio/fonts/OFL.txt)。
+コードは [MIT License](LICENSE)、Studio に同梱する M PLUS Rounded 1c は [SIL Open Font License](studio/fonts/OFL.txt) に従います。
